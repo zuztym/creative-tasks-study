@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #111;
+    --muted: #555;
+    --line: #d6d6d6;
+    --field: #f3f3f3;
+    --teal: #044e68;
+    --teal-hover: #06607f;
+    --error: #c8102e;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; background: #fff; color: var(--ink);
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: 18px; line-height: 1.5; }
+  button, input, textarea { font: inherit; color: inherit; }
+
+  /* ---------- slide layout ---------- */
+  .slide { max-width: 1100px; margin: 0 auto; min-height: 100vh; padding: 9vh 7vw 7vh; display: flex; flex-direction: column; }
+  .slide h1 { font-size: 1.6rem; font-weight: 700; margin: 0 0 1.2rem; line-height: 1.3; }
+  .slide h2 { font-size: 1.05rem; font-weight: 600; margin: 1.6rem 0 .3rem; }
+  .slide p { margin: 0 0 1rem; }
+  .slide.text { max-width: 900px; }
+  .prompt { font-weight: 600; font-size: 1.15rem; line-height: 1.45; margin: 0 0 1.2rem; }
+  .prompt p { margin: 0 0 .7rem; }
+  .prompt p:last-child { margin-bottom: 0; }
+  .prompt ul { margin: 0 0 .7rem; padding-left: 1.3rem; font-weight: 400; }
+  .prompt li { margin-bottom: .25rem; }
+  .prompt li b { font-weight: 600; }
+  .light { font-weight: 300; }
+  .gap { margin-top: 1.8rem !important; }
+  .actions { margin-top: auto; padding-top: 3rem; display: flex; justify-content: flex-end; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .btn { appearance: none; border: 0; background: var(--teal); color: #fff; font-weight: 500; font-size: 1.15rem;
+    padding: 14px 30px; border-radius: 999px; cursor: pointer; text-decoration: none; display: inline-block; transition: background .15s, opacity .15s; }
+  .btn:hover { background: var(--teal-hover); }
+  .btn:focus-visible { outline: 3px solid #7fb3c8; outline-offset: 3px; }
+  .btn:disabled { opacity: .45; cursor: default; background: var(--teal); }
+  .btn.secondary { background: #fff; color: var(--teal); box-shadow: inset 0 0 0 2px var(--teal); }
+  .err { color: var(--error); font-size: .95rem; margin-top: .5rem; }
+  .note { color: var(--muted); font-size: .95rem; }
+  .ph { background: #fff3b0; padding: 0 3px; border-radius: 2px; } /* placeholder: replace before launch */
+
+  /* ---------- consent ---------- */
+  .consent-box { border-top: 1px solid var(--line); margin-top: 2rem; padding-top: 1.4rem; }
+
+  /* ---------- form controls ---------- */
+  .q { margin: 0 0 .4rem; }
+  .q-strong { font-weight: 600; }
+  .opts { list-style: none; padding: 0; margin: .4rem 0 1.8rem; }
+  .opts label { display: flex; align-items: center; gap: 12px; padding: 5px 0; cursor: pointer; }
+  .opts input[type=radio] { width: 18px; height: 18px; accent-color: var(--teal); margin: 0; flex: none; }
+  .text-input { width: 100%; border: 1px solid var(--line); background: var(--field); padding: 14px 16px; border-radius: 4px; font-size: 1.05rem; }
+  .text-input:focus, .answer-box:focus, .chat-input:focus { outline: 2px solid var(--teal); outline-offset: 0; border-color: var(--teal); }
+
+  /* ---------- task ---------- */
+  .task-wrap { display: flex; min-height: 100vh; }
+  .task-main { flex: 1; min-width: 0; max-width: 1040px; margin: 0 auto; padding: 5vh 6vw; display: flex; flex-direction: column; }
+  .task-bar { display: flex; justify-content: space-between; margin-bottom: 2rem; font-size: 1.05rem; }
+  .task-bar b { font-weight: 600; }
+  .task-bar .light { font-variant-numeric: tabular-nums; }
+  #timer.low { color: var(--error); font-weight: 600; }
+  .answer-box { width: 100%; flex: 1; min-height: 260px; resize: vertical; border: 1px solid var(--line); background: var(--field);
+    padding: 16px 18px; border-radius: 4px; font-size: 1.05rem; line-height: 1.6; margin-top: .6rem; }
+  .task-wrap .actions { padding-top: 1.6rem; }
+  .hint { color: var(--muted); font-size: .95rem; font-variant-numeric: tabular-nums; }
+  /* LLM condition: task on the left, chatbot on the right */
+  .task-wrap.llm .task-main { max-width: none; margin: 0; flex: 0 0 58%; padding: 5vh 4vw; }
+  .task-wrap.llm .prompt { font-size: 1.05rem; }
+  .chat { flex: 1; min-width: 0; background: #f4f5f6; border-left: 1px solid var(--line); display: flex; flex-direction: column; height: 100vh; position: sticky; top: 0; }
+  .chat-head { padding: 18px 22px; border-bottom: 1px solid var(--line); font-weight: 600; display: flex; align-items: center; gap: 10px; background: #fff; }
+  .chat-head .dot { width: 10px; height: 10px; border-radius: 50%; background: #2e9e6a; transition: background .2s; }
+  .chat.locked .chat-head .dot { background: #b5b5b5; }
+  .chat-log { flex: 1; overflow-y: auto; padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; }
+  .chat-empty { color: var(--muted); font-size: .95rem; margin: auto; text-align: center; max-width: 320px; }
+  .chat-empty b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .msg { max-width: 88%; padding: 10px 14px; border-radius: 12px; font-size: .95rem; line-height: 1.5; white-space: pre-wrap; word-wrap: break-word; }
+  .msg.user { align-self: flex-end; background: var(--teal); color: #fff; border-bottom-right-radius: 4px; }
+  .msg.assistant { align-self: flex-start; background: #fff; border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+  .msg.error { align-self: center; background: transparent; color: var(--error); font-size: .9rem; }
+  .msg.typing { color: var(--muted); }
+  .chat-form { display: flex; gap: 10px; padding: 14px 16px; border-top: 1px solid var(--line); background: #fff; align-items: flex-end; }
+  .chat-input { flex: 1; resize: none; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: .95rem; max-height: 160px; background: var(--field); }
+  .chat-input:disabled { opacity: .55; }
+  .chat-form .btn { padding: 10px 20px; font-size: 1rem; }
+
+  /* ---------- modal ---------- */
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+  .modal-card { background: #fff; border-radius: 10px; max-width: 520px; width: 100%; padding: 28px 30px; box-shadow: 0 20px 60px rgba(0,0,0,.2); }
+  .modal-card h2 { margin: 0 0 .6rem; font-size: 1.3rem; }
+  .modal-card .actions { padding-top: 1.6rem; }
+
+  /* ---------- leaving the study: warning that covers the page ---------- */
+  .warn { position: fixed; inset: 0; background: #fff; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .warn-card { max-width: 640px; width: 100%; }
+  .warn-card h2 { font-size: 1.6rem; margin: 0 0 1rem; color: var(--error); }
+  .warn-card p { margin: 0 0 .9rem; }
+  .warn-card .actions { padding-top: 1.6rem; }
+  .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: #222; color: #fff; padding: 10px 18px;
+    border-radius: 8px; font-size: .95rem; z-index: 120; box-shadow: 0 8px 24px rgba(0,0,0,.25); max-width: calc(100% - 32px); }
+  .fs-list { margin: 0 0 1rem; padding-left: 1.2rem; }
+  .fs-list li { margin-bottom: .5rem; }
+
+  @media (max-width: 800px) {
+    .task-wrap.llm { flex-direction: column; }
+    .task-wrap.llm .task-main { flex: none; }
+    .chat { height: 70vh; position: static; border-left: 0; border-top: 1px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+
+<!-- 1.1 Welcome + consent information ------------------------------------- -->
+<section class="screen" id="screen-consent">
+  <div class="slide text">
+    <h1>Welcome to the study!</h1>
+    <p>In this study, you will complete three short creative tasks. Before you begin, please read the following information carefully.</p>
+
+    <h2>Who is conducting this study?</h2>
+    <p>This study is conducted by Zuzanna Tymieniecka at Kühne Logistics University.</p>
+
+    <h2>What will I be asked to do?</h2>
+    <p>For each of the three tasks, you will come up with a creative idea and describe it in writing. Each task takes between 4 and 8 minutes.<span data-cond="llm"> During the tasks, you will work with an AI chatbot provided in the study.</span> At the end, you will answer <span data-cond="brain">two short questions</span><span data-cond="llm">a short question</span> about how you completed the tasks. The whole study takes about 25 minutes.</p>
+    <p>Taking part is completely voluntary. You can stop at any time, without giving a reason, by closing this page and returning your submission on Prolific.</p>
+
+    <h2>Full-screen mode</h2>
+    <p>The study runs in full-screen mode. Please stay on the study page until you have finished. <span data-cond="brain">Please do not use any outside help during the study, such as AI tools, internet searches or help from other people.</span><span data-cond="llm">Please do not use any outside help during the study, such as other AI tools, internet searches or help from other people. Use only the chatbot provided in the study.</span></p>
+
+    <h2>What data will be collected?</h2>
+    <p>We will record your written answers, your <span data-cond="brain">answers to the final questions</span><span data-cond="llm">answer to the final question</span> and your Prolific ID. We will also record general information about how you worked on the tasks, such as timing, typing activity and whether you stayed on the study page.<span data-cond="llm"> Your conversation with the chatbot will also be recorded.</span> We will not ask for your name or contact details. Please do not include any information that could identify you in your answers<span data-cond="llm"> or in your messages to the chatbot</span>.</p>
+
+    <div data-cond="llm">
+      <h2>How does the chatbot work?</h2>
+      <p>The chatbot is powered by ChatGPT. To generate its replies, your messages are sent to OpenAI, the company that makes ChatGPT, over a secure connection.</p>
+    </div>
+
+    <h2>How will my data be used and stored?</h2>
+    <p>Your data will be used for research purposes only. Your Prolific ID will be used only to process your payment. Your data will be processed in accordance with the EU General Data Protection Regulation (GDPR). You can ask for your data to be withdrawn up to 2 weeks after taking part in the study by contacting the researcher and quoting your Prolific ID.</p>
+
+    <h2>Who can I contact?</h2>
+    <p>If you have any questions about the study, please contact Zuzanna Tymieniecka at zuzanna.tymieniecka@klu.org or send a message via Prolific.</p>
+
+    <div class="consent-box">
+      <p class="q q-strong" id="consentQ">I have read and understood the information above, and I agree to take part in this study.*</p>
+      <ul class="opts" role="radiogroup" aria-labelledby="consentQ">
+        <li><label><input type="radio" name="consent" value="yes"> Yes, I agree to take part</label></li>
+        <li><label><input type="radio" name="consent" value="no"> No, I do not want to take part</label></li>
+      </ul>
+      <p class="err" id="consentErr" hidden>Please answer this question to continue.</p>
+    </div>
+    <div class="actions"><button class="btn" id="consentNext">Continue</button></div>
+  </div>
+</section>
+
+<section class="screen" id="screen-noconsent" hidden>
+  <div class="slide">
+    <h1>Thank you for your time</h1>
+    <p>You have chosen not to take part in this study. No data have been recorded.</p>
+    <p id="noConsentText">Please return your submission on Prolific, or simply close this page.</p>
+    <div class="actions"><a class="btn" id="noConsentBtn" hidden>Return to Prolific</a></div>
+  </div>
+</section>
+
+<!-- Prolific ID (shown only if Prolific did not pass it in the URL) -------- -->
+<section class="screen" id="screen-pid" hidden>
+  <div class="slide">
+    <div style="margin-top:6vh">
+      <label for="pidInput" class="q-strong" style="display:block">Your Prolific ID*</label>
+      <p class="q-strong" style="margin:.4rem 0 1rem">Please note that your Prolific ID is required in order to receive your payment.</p>
+      <input class="text-input" id="pidInput" type="text" autocomplete="off" spellcheck="false">
+      <p class="err" id="pidErr" hidden>Please enter your Prolific ID to continue.</p>
+    </div>
+    <div class="actions"><button class="btn" id="pidNext">Continue</button></div>
+  </div>
+</section>
+
+<!-- Full-screen mode --------------------------------------------------------- -->
+<section class="screen" id="screen-fullscreen" hidden>
+  <div class="slide text">
+    <h1>The study will now open in full screen</h1>
+    <p>Please stay on this page until you have finished the study, without switching to other tabs, windows or apps. Any attempt to leave full-screen mode or the study page will be recorded.</p>
+    <p data-cond="llm">During the tasks, you can copy and paste text between the chatbot and your answer (Ctrl+C and Ctrl+V, or Cmd+C and Cmd+V on a Mac).</p>
+    <div class="actions"><button class="btn" id="fsNext">Enter full screen</button></div>
+  </div>
+</section>
+
+<!-- 1.2 Instructions -------------------------------------------------------- -->
+<section class="screen" id="screen-intro" hidden>
+  <div class="slide text">
+    <h1>In a moment, you will proceed to three creative tasks.</h1>
+
+    <div data-cond="brain">
+      <p class="gap">You will have <b>up to 8 minutes</b> for each task. Please spend at least 4 minutes on each one. After 4 minutes, you may move on whenever you are finished. Your answer for each task must be at least 20 words long.</p>
+      <p class="gap">Please complete the tasks on your own, without any outside help. This includes AI tools, the internet, and other people.</p>
+      <p class="gap"><b>IMPORTANT:</b> Please do not use outside tools such as ChatGPT, other AI tools, or Google for these tasks. We review every submission, and responses made with outside help will be marked as invalid. Please come up with your ideas on your own.</p>
+    </div>
+
+    <div data-cond="llm">
+      <p class="gap">You will work with an AI chatbot to complete the tasks. Your goal is to come up with an idea that is as creative as possible, meaning that it is both original and suitable for the task.</p>
+      <p><b>Step 1: Think on your own (2 minutes).</b> Before you use the chatbot, spend 2 minutes brainstorming by yourself. Write down any ideas that come to mind, even rough ones.</p>
+      <p><b>Step 2: Work with the chatbot.</b> After 2 minutes, the chatbot will become available and you can start using it. <b>You can share the ideas you came up with, ask it for new ones, ask for feedback, or build on its suggestions.</b> You may contribute as much of your own thinking as you like, but please talk your idea through with the chatbot rather than working alone.</p>
+      <p>Keep going until you have an idea that feels complete and that you are happy with. You can copy and paste text between the chatbot and your answer.</p>
+      <p class="gap">You will have <b>up to 8 minutes</b> for each task. Please spend at least 4 minutes on each one. After 4 minutes, you may move on whenever you are finished. Your answer for each task must be at least 20 words long.</p>
+    </div>
+
+    <div class="actions"><button class="btn" id="introNext" style="font-weight:600">Proceed to the task</button></div>
+  </div>
+</section>
+
+<!-- Creative tasks (toy, dining table, gift) ------------------------------------------------- -->
+<section class="screen" id="screen-task" hidden>
+  <div class="task-wrap" id="taskWrap">
+    <div class="task-main">
+      <div class="task-bar">
+        <span><b>Word count:</b> <span class="light" id="wordCount">0</span></span>
+        <span><b>Timer:</b> <span class="light" id="timer">08:00</span></span>
+      </div>
+      <div class="prompt" id="taskPrompt"></div>
+      <label for="answer" class="light" id="taskInstr" style="display:block"></label>
+      <textarea class="answer-box" id="answer" spellcheck="true"></textarea>
+      <div class="actions">
+        <span class="hint" id="finishHint" aria-live="polite"></span>
+        <button class="btn" id="taskFinish" style="font-weight:600" disabled>Finish writing</button>
+      </div>
+    </div>
+    <aside class="chat locked" id="chat" hidden aria-label="AI chatbot">
+      <div class="chat-head"><span class="dot"></span>AI chatbot</div>
+      <div class="chat-log" id="chatLog"><p class="chat-empty" id="chatEmpty"></p></div>
+      <form class="chat-form" id="chatForm">
+        <textarea class="chat-input" id="chatInput" rows="2" placeholder="Message the chatbot…" disabled></textarea>
+        <button class="btn" id="chatSend" type="submit" disabled>Send</button>
+      </form>
+    </aside>
+  </div>
+
+  <div class="modal" id="confirmModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <h2 id="confirmTitle">Submit your idea?</h2>
+      <p id="confirmText"></p>
+      <div class="actions">
+        <button class="btn secondary" id="confirmNo">Keep writing</button>
+        <button class="btn" id="confirmYes">Submit</button>
+      </div>
+    </div>
+  </div>
+  <div class="modal" id="timeUpModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="timeUpTitle">
+      <h2 id="timeUpTitle">Time is up</h2>
+      <p>Your answer has been submitted.</p>
+      <div class="actions"><button class="btn" id="timeUpNext">Continue</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 1.5 Questions about outside help ---------------------------------------- -->
+<section class="screen" id="screen-post" hidden>
+  <div class="slide">
+    <p class="q-strong" style="margin-bottom:1.8rem">Please answer honestly. <span data-cond="brain">Your answers</span><span data-cond="llm">Your answer</span> will not affect your payment.</p>
+
+    <div data-cond="brain">
+      <p class="q" id="qAiLabel">During the tasks, did you use any AI tools (e.g., ChatGPT, Gemini or Copilot)?*</p>
+      <ul class="opts" role="radiogroup" aria-labelledby="qAiLabel">
+        <li><label><input type="radio" name="usedAI" value="yes"> Yes</label></li>
+        <li><label><input type="radio" name="usedAI" value="no"> No</label></li>
+      </ul>
+      <p class="q" id="qHelpLabel">During the tasks, did you get any other help (e.g., from a Google search or from another person)?*</p>
+      <ul class="opts" role="radiogroup" aria-labelledby="qHelpLabel">
+        <li><label><input type="radio" name="usedHelp" value="yes"> Yes</label></li>
+        <li><label><input type="radio" name="usedHelp" value="no"> No</label></li>
+      </ul>
+    </div>
+
+    <div data-cond="llm">
+      <p class="q" id="qOtherLabel">During the tasks, did you use any help other than the chatbot provided in this study (e.g., a Google search, another AI tool or help from another person)?*</p>
+      <ul class="opts" role="radiogroup" aria-labelledby="qOtherLabel">
+        <li><label><input type="radio" name="usedOther" value="yes"> Yes</label></li>
+        <li><label><input type="radio" name="usedOther" value="no"> No</label></li>
+      </ul>
+    </div>
+
+    <p class="err" id="postErr" hidden>Please answer all questions to continue.</p>
+    <div class="actions"><button class="btn" id="postNext">Continue</button></div>
+  </div>
+</section>
+
+<!-- End: back to Prolific ------------------------------------------------------ -->
+<section class="screen" id="screen-end" hidden>
+  <div class="slide">
+    <h1>Thank you for taking part!</h1>
+    <p id="saveStatus">Saving your responses… please don’t close this page.</p>
+    <p id="endText" hidden>Your responses have been saved. Please click the button below to return to Prolific and complete your submission.</p>
+    <p class="note" id="testNote" hidden>Test mode: no DataPipe experiment ID is set, so nothing was saved.</p>
+    <div class="actions">
+      <button class="btn secondary" id="retryBtn" hidden>Try saving again</button>
+      <a class="btn" id="returnBtn" hidden>Return to Prolific</a>
+    </div>
+  </div>
+</section>
+
+<!-- Warning shown when the participant leaves the page or full screen -->
+<div class="warn" id="warn" hidden role="alertdialog" aria-modal="true" aria-labelledby="warnTitle">
+  <div class="warn-card">
+    <h2 id="warnTitle">Please return to the study</h2>
+    <p id="warnWhat"></p>
+    <p>This has been recorded. Please stay on this page in full-screen mode until you have finished the study.</p>
+    <p id="warnTimer"><b>The timer for this task is still running.</b></p>
+    <div class="actions"><button class="btn" id="warnBtn">Return to full screen</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script>
+(() => {
+  // ===========================================================================
+  // STUDY SETTINGS: fill these in before running the study
+  // ===========================================================================
+  const CONDITION = 'brain'; // 'brain' or 'llm' (set per file, don't change)
+  const CONFIG = {
+    // DataPipe experiment ID (pipe.jspsych.org). Leave '' to run without saving (test mode).
+    DATAPIPE_EXPERIMENT_ID: '',
+    // Completion URL from your Prolific study (ends in ?cc=YOURCODE).
+    PROLIFIC_COMPLETION_URL: '',
+    // Optional: a separate Prolific URL for people who do not consent.
+    PROLIFIC_NO_CONSENT_URL: '',
+    // LLM condition only: the URL of your ChatGPT chat proxy (see llm-proxy-worker-openai.js).
+    LLM_ENDPOINT: '',
+    TASK_MAX_SECONDS: 8 * 60,    // task is submitted automatically at this point
+    TASK_MIN_SECONDS: 4 * 60,    // "Finish writing" unlocks after this
+    MIN_WORDS: 20,
+    CHAT_DELAY_SECONDS: 2 * 60,  // LLM condition: chatbot unlocks after this
+    RANDOMIZE_TASK_ORDER: false  // false = toy, then dining table, then gift; true = random order per participant
+  };
+
+  // The task prompts (kept as worded in the study design).
+  // A string is a paragraph; a list of [name, description] pairs is shown as a bulleted list.
+  const TASKS = {
+    toy: ['Imagine you find three products you no longer use: a paper bag, leftover bricks from construction, and an unused fan. You decide to create a toy for a 7-year-old kid with these items. What would be a creative toy idea using these items together? You have the option to use the items as they are, or you can completely disassemble them to come up with a toy invention that is original and appropriate for usage.'],
+    table: ['Imagine yourself as a furniture manufacturer looking for a creative idea for a new dining table; that is, your task is to come up with one creative and innovative idea for a dining table that does not exist in the market. The ideas can be geared toward either new features or a completely new product.'],
+    gift: [
+      'Imagine that you are looking for a creative and unique gift idea for a teenage girl. The following factors are often considered when coming up with a creative and novel gift idea for a teenage girl.',
+      'Consider gifts that fulfil at least 3 of the criteria below:',
+      [
+        ['Practicality', 'consider gifts that the receiver can use often'],
+        ['Educational value', 'consider gifts that promote learning and skill development'],
+        ['Sustainability', 'consider gifts that are eco-friendly or promote sustainable practices'],
+        ['Timelessness', 'consider gifts that can last over time'],
+        ['Technology', 'consider gadgets or accessories that align with the receiver\'s interests']
+      ],
+      'Describe the gift and explain how it fulfils the criteria.'
+    ]
+  };
+  const TASK_IDS = Object.keys(TASKS);
+  function renderPrompt(el, blocks) {
+    el.replaceChildren(...blocks.map(b => {
+      if (typeof b === 'string') { const p = document.createElement('p'); p.textContent = b; return p; }
+      const ul = document.createElement('ul');
+      b.forEach(([name, desc]) => {
+        const li = document.createElement('li'), strong = document.createElement('b');
+        strong.textContent = name; li.append(strong, ` (${desc})`); ul.append(li);
+      });
+      return ul;
+    }));
+  }
+
+  const $ = id => document.getElementById(id);
+  const URLP = new URLSearchParams(location.search);
+  const ORDER = [...TASK_IDS];
+  if (CONFIG.RANDOMIZE_TASK_ORDER) for (let i = ORDER.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ORDER[i], ORDER[j]] = [ORDER[j], ORDER[i]]; }
+  const D = { // everything saved for this participant
+    condition: CONDITION,
+    prolific_id: (URLP.get('PROLIFIC_PID') || '').trim(),
+    study_id: URLP.get('STUDY_ID') || '',
+    session_id: URLP.get('SESSION_ID') || '',
+    started_at: new Date().toISOString(),
+    task_order: ORDER.join(';')
+  };
+  D.prolific_id_source = D.prolific_id ? 'url' : 'typed';
+  const T0 = performance.now();
+  let inProgress = false;
+  window.addEventListener('beforeunload', e => { if (inProgress) { e.preventDefault(); e.returnValue = ''; } });
+
+  // show only the text for this condition
+  document.querySelectorAll('[data-cond]').forEach(el => { if (el.dataset.cond !== CONDITION) el.remove(); });
+
+  let curScreen = 'screen-consent';
+  function show(id) {
+    curScreen = id;
+    document.querySelectorAll('.screen').forEach(s => { s.hidden = s.id !== id; });
+    window.scrollTo(0, 0);
+  }
+  const checked = name => (document.querySelector(`input[name="${name}"]:checked`) || {}).value;
+  const words = t => (t.trim().match(/\S+/g) || []).length;
+  const mmss = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  const m_ss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+  // --- 1.1 consent ------------------------------------------------------------
+  $('consentNext').onclick = () => {
+    const v = checked('consent');
+    $('consentErr').hidden = !!v;
+    if (!v) return;
+    D.consent = v;
+    if (v === 'no') {
+      if (CONFIG.PROLIFIC_NO_CONSENT_URL) { $('noConsentBtn').href = CONFIG.PROLIFIC_NO_CONSENT_URL; $('noConsentBtn').hidden = false; $('noConsentText').hidden = true; }
+      show('screen-noconsent');
+      return;
+    }
+    inProgress = true;
+    if (D.prolific_id) show('screen-fullscreen');
+    else { show('screen-pid'); $('pidInput').focus(); }
+  };
+
+  // --- Prolific ID (fallback) --------------------------------------------------
+  $('pidNext').onclick = () => {
+    const v = $('pidInput').value.trim();
+    $('pidErr').hidden = !!v;
+    if (!v) { $('pidInput').focus(); return; }
+    D.prolific_id = v;
+    show('screen-fullscreen');
+  };
+  $('pidInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('pidNext').click(); });
+
+  // --- creative tasks -------------------------------------------------------------
+  const answer = $('answer');
+  let taskIdx = -1, taskId = '', taskStart = 0, timerId = 0, taskOpen = false;
+  let E = null; // per-task interaction counters
+  const chats = Object.fromEntries(TASK_IDS.map(id => [id, []])); // {role, content, t}
+
+  $('introNext').onclick = () => startTask(0);
+
+  function startTask(i) {
+    taskIdx = i; taskId = ORDER[i];
+    E = newCounters(); E.multiInserts = 0; E.charsNoKeys = 0; E.firstChatMs = '';
+    lastLen.answer = 0; lastLen.chat = 0;
+    renderPrompt($('taskPrompt'), TASKS[taskId]);
+    const next = i < ORDER.length - 1 ? 'the next task' : 'the next part of the study';
+    const dur = s => s % 60 ? `${s} seconds` : `${s / 60} minute${s === 60 ? '' : 's'}`;
+    $('taskInstr').textContent = `Describe your idea below. The answer needs to have at least ${CONFIG.MIN_WORDS} words. ` +
+      `You have a maximum of ${dur(CONFIG.TASK_MAX_SECONDS)} to complete the task. ` +
+      `If you finish earlier, you will be able to proceed to ${next} after ${dur(CONFIG.TASK_MIN_SECONDS)}.` +
+      (CONDITION === 'llm' ? ` The chatbot will become available after the first ${dur(CONFIG.CHAT_DELAY_SECONDS)}.` : '');
+    answer.value = ''; $('wordCount').textContent = '0';
+    if (CONDITION === 'llm') {
+      $('taskWrap').classList.add('llm'); $('chat').hidden = false;
+      $('chatLog').querySelectorAll('.msg').forEach(m => m.remove());
+      $('chatEmpty').hidden = false;
+      setChatLocked(true);
+    }
+    show('screen-task');
+    taskOpen = true;
+    taskStart = performance.now();
+    tick(); timerId = setInterval(tick, 250);
+    answer.focus();
+  }
+
+  const elapsedS = () => (performance.now() - taskStart) / 1000;
+  function tick() {
+    if (!taskOpen) return;
+    const el = elapsedS();
+    const left = Math.max(0, Math.ceil(CONFIG.TASK_MAX_SECONDS - el));
+    $('timer').textContent = mmss(left);
+    $('timer').classList.toggle('low', left <= 60);
+    updateFinish();
+    if (CONDITION === 'llm') {
+      const wait = Math.ceil(CONFIG.CHAT_DELAY_SECONDS - el);
+      if (wait > 0) $('chatEmpty').innerHTML = `The chatbot will become available in <b>${m_ss(wait)}</b>.<br>Use this time to brainstorm on your own.`;
+      else if ($('chat').classList.contains('locked')) setChatLocked(false);
+    }
+    if (left <= 0) submitTask(true);
+  }
+  function updateFinish() {
+    const waitS = Math.ceil(CONFIG.TASK_MIN_SECONDS - elapsedS());
+    const n = words(answer.value);
+    $('finishHint').textContent = waitS <= 0 && n < CONFIG.MIN_WORDS ? `Your answer needs at least ${CONFIG.MIN_WORDS} words (${n} so far)` : '';
+    $('taskFinish').disabled = waitS > 0 || n < CONFIG.MIN_WORDS;
+  }
+  answer.addEventListener('input', () => { $('wordCount').textContent = words(answer.value); if (taskOpen) updateFinish(); });
+
+  $('taskFinish').onclick = () => {
+    if ($('taskFinish').disabled) return;
+    $('confirmText').textContent = `Your answer has ${words(answer.value)} words. You will not be able to change it after submitting.`;
+    $('confirmModal').hidden = false; $('confirmYes').focus();
+  };
+  $('confirmNo').onclick = () => { $('confirmModal').hidden = true; answer.focus(); };
+  $('confirmYes').onclick = () => submitTask(false);
+  $('timeUpNext').onclick = () => { $('timeUpModal').hidden = true; nextAfterTask(); };
+
+  function submitTask(timedOut) {
+    if (!taskOpen) return;
+    taskOpen = false; clearInterval(timerId);
+    $('confirmModal').hidden = true;
+    const p = taskId + '_';
+    D[p + 'position'] = taskIdx + 1;
+    D[p + 'text'] = answer.value;
+    D[p + 'word_count'] = words(answer.value);
+    D[p + 'time_ms'] = Math.round(performance.now() - taskStart);
+    D[p + 'timed_out'] = timedOut ? 1 : 0;
+    Object.assign(D, prefixed(p, monitorSummary(E)), prefixed(p, keyStats(taskId)));
+    D[p + 'multi_char_inserts'] = E.multiInserts;
+    D[p + 'chars_inserted_without_keys'] = E.charsNoKeys;
+    D[p + 'chat_messages'] = CONDITION === 'llm' ? chats[taskId].filter(m => m.role === 'user').length : '';
+    D[p + 'first_chat_ms'] = CONDITION === 'llm' ? E.firstChatMs : '';
+    // save straight away, in case the participant leaves later
+    queue(`${base()}_task${taskIdx + 1}.csv`, csv([COLS, COLS.map(k => D[k])]));
+    if (CONDITION === 'llm') { setChatLocked(true, true); queue(`${base()}_chat_${taskId}.csv`, chatCSV(taskId)); }
+    queue(`${base()}_keys_${taskId}.csv`, keysCSV(taskId));
+    queueEvents('task' + (taskIdx + 1));
+    flush();
+    if (timedOut) { $('timeUpModal').hidden = false; $('timeUpNext').focus(); }
+    else nextAfterTask();
+  }
+  function nextAfterTask() {
+    if (taskIdx < ORDER.length - 1) startTask(taskIdx + 1);
+    else show('screen-post');
+  }
+
+  // --- chatbot (LLM condition only) --------------------------------------------------
+  let chatBusy = false;
+  function setChatLocked(locked, ended) {
+    $('chat').classList.toggle('locked', locked);
+    $('chatInput').disabled = locked; $('chatSend').disabled = locked || chatBusy;
+    if (!locked) {
+      $('chatEmpty').textContent = 'The chatbot is now available. Press Enter to send a message, or Shift + Enter for a new line.';
+      if (!$('chatEmpty').hidden) $('chatInput').focus();
+    } else if (ended) $('chatInput').value = '';
+  }
+  function addMsg(role, text) {
+    $('chatEmpty').hidden = true;
+    const el = document.createElement('div');
+    el.className = 'msg ' + role;
+    if (role === 'assistant') el.innerHTML = renderMd(text); else el.textContent = text;
+    $('chatLog').appendChild(el);
+    $('chatLog').scrollTop = $('chatLog').scrollHeight;
+    return el;
+  }
+  function renderMd(t) {
+    const esc = t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return esc
+      .replace(/^#{1,6}\s+(.*)$/gm, '<b>$1</b>')
+      .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+      .replace(/(^|[^*])\*(?!\s)(.+?)\*(?!\*)/g, '$1<i>$2</i>')
+      .replace(/`([^`]+)`/g, '<code>$1</code>');
+  }
+  async function sendChat(text) {
+    if (chatBusy || !taskOpen) return;
+    const forTask = taskId, chat = chats[forTask], started = taskStart;
+    chatBusy = true; $('chatSend').disabled = true;
+    const t = Math.round(performance.now() - started);
+    if (E.firstChatMs === '') E.firstChatMs = t;
+    chat.push({ role: 'user', content: text, t });
+    addMsg('user', text);
+    const typing = addMsg('assistant', '…'); typing.classList.add('typing');
+    try {
+      if (!CONFIG.LLM_ENDPOINT) throw new Error('The chatbot is not configured (LLM_ENDPOINT is empty).');
+      const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 60000);
+      const r = await fetch(CONFIG.LLM_ENDPOINT, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal,
+        body: JSON.stringify({ messages: chat.filter(m => m.role !== 'error').map(m => ({ role: m.role, content: m.content })) })
+      });
+      clearTimeout(to);
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.reply) throw new Error(j.error || 'HTTP ' + r.status);
+      typing.remove();
+      chat.push({ role: 'assistant', content: j.reply, t: Math.round(performance.now() - started) });
+      if (taskId === forTask && taskOpen) addMsg('assistant', j.reply);
+    } catch (e) {
+      typing.remove();
+      // drop the unanswered question so the conversation stays valid for the next try
+      const last = chat.pop();
+      chat.push({ role: 'error', content: `${last.content}  [not answered: ${e.message}]`, t: last.t });
+      if (taskId === forTask && taskOpen) addMsg('error', 'The chatbot could not respond. Please try again.');
+      console.warn('chat error:', e.message);
+    } finally {
+      chatBusy = false;
+      if (taskOpen && !$('chat').classList.contains('locked')) { $('chatSend').disabled = false; $('chatInput').focus(); }
+    }
+  }
+  $('chatForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const text = $('chatInput').value.trim();
+    if (!text || chatBusy || $('chatInput').disabled) return;
+    $('chatInput').value = ''; lastLen.chat = 0;
+    sendChat(text);
+  });
+  $('chatInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('chatForm').requestSubmit(); }
+  });
+
+  // --- full screen, leaving the page, copy/paste/drag/right-click ------------------------
+  // Note: a web page cannot stop people from switching apps or tabs. It can only make it
+  // harder (full screen + keyboard lock), notice it, record it and hide the task until they return.
+  const root = document.documentElement;
+  const fsElement = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+  const FS_SUPPORTED = !!(root.requestFullscreen || root.webkitRequestFullscreen) && document.fullscreenEnabled !== false;
+  let fsFailed = false, monitoring = false, studyT0 = 0, blurGraceUntil = 0;
+  function fsRequest() {
+    blurGraceUntil = performance.now() + 1500; // entering full screen can briefly move focus on some systems
+    const r = root.requestFullscreen ? root.requestFullscreen({ navigationUI: 'hide' }) : root.webkitRequestFullscreen();
+    return Promise.resolve(r).then(() => {
+      // Chrome/Edge: in full screen, capture keys such as Esc and Ctrl+T/N/W so they reach the page instead of the browser
+      try { if (navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock().catch(() => {}); } catch (e) {}
+    });
+  }
+  const fsActive = () => FS_SUPPORTED && !fsFailed;
+
+  function newCounters() { return { copy: 0, cut: 0, paste: 0, drop: 0, contextmenu: 0, tabSwitches: 0, hiddenMs: 0, blurs: 0, blurMs: 0, fsExits: 0, fsMs: 0,
+    inCopy: 0, inPaste: 0, chatToAnswer: 0 }; }
+  const TOT = newCounters();
+  function count(key, n = 1) { TOT[key] += n; if (taskOpen && E) E[key] += n; }
+  function monitorSummary(c) {
+    return {
+      copy_attempts: c.copy, cut_attempts: c.cut, paste_attempts: c.paste, drag_drop_attempts: c.drop, right_click_attempts: c.contextmenu,
+      tab_switches: c.tabSwitches, time_hidden_ms: Math.round(c.hiddenMs), focus_losses: c.blurs, time_unfocused_ms: Math.round(c.blurMs),
+      fullscreen_exits: c.fsExits, time_out_of_fullscreen_ms: Math.round(c.fsMs),
+      allowed_copies: CONDITION === 'llm' ? c.inCopy : '', allowed_pastes: CONDITION === 'llm' ? c.inPaste : '',
+      chars_pasted_from_chatbot_into_answer: CONDITION === 'llm' ? c.chatToAnswer : ''
+    };
+  }
+  const prefixed = (p, o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [p + k, v]));
+
+  const events = []; let eventsSaved = 0;
+  function logEvent(type, detail = '') {
+    if (!monitoring) return;
+    const now = performance.now();
+    events.push({ t: Math.round(now - studyT0), clock: new Date().toISOString(), screen: curScreen.replace('screen-', ''),
+      task: taskOpen ? taskId : '', task_ms: taskOpen ? Math.round(now - taskStart) : '', type, detail });
+  }
+
+  let toastTimer = 0;
+  function toast(msg) {
+    $('toast').textContent = msg; $('toast').hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toast').hidden = true; }, 2600);
+  }
+  function selLen() {
+    const a = document.activeElement;
+    if (a && typeof a.selectionStart === 'number') return Math.abs(a.selectionEnd - a.selectionStart);
+    return String(window.getSelection() || '').length;
+  }
+  function block(e, key, type, detail, msg) {
+    if (!monitoring) return;
+    e.preventDefault(); e.stopPropagation();
+    count(key); logEvent(type, detail); toast(msg);
+  }
+  // LLM condition: copying and pasting is allowed between the chatbot, the task text and the answer.
+  // Only text copied inside the task screen can be pasted; anything else on the clipboard is blocked.
+  // Copied text stays inside the study: the system clipboard only gets a short note, so it cannot be
+  // pasted into another app. Pasting (Ctrl/Cmd+V) inserts the study's own copy of the text.
+  const CLIP_NOTE = 'Text copied in the study can only be pasted within the study.';
+  let internalClip = null, internalEditKind = '';
+  const internalAllowed = () => CONDITION === 'llm' && taskOpen && curScreen === 'screen-task';
+  function copySelection() { // where the selected text is, and the text itself
+    const a = document.activeElement;
+    if ((a === answer || a === $('chatInput')) && a.selectionStart !== a.selectionEnd)
+      return { src: a === answer ? 'answer' : 'chat_input', text: a.value.slice(Math.min(a.selectionStart, a.selectionEnd), Math.max(a.selectionStart, a.selectionEnd)) };
+    const sel = window.getSelection(), text = String(sel || ''), n = sel && sel.anchorNode;
+    const el = n && (n.nodeType === 1 ? n : n.parentElement);
+    if (text && el && el.closest('#chatLog')) return { src: 'chatbot', text };
+    if (text && el && el.closest('#taskPrompt')) return { src: 'task_prompt', text };
+    return { src: '', text };
+  }
+  function editField(el, text, kind) { // insert or delete at the caret, keeping undo where the browser allows
+    internalEditKind = kind;
+    el.focus();
+    let ok = false;
+    try { ok = document.execCommand(text ? 'insertText' : 'delete', false, text); } catch (err) { ok = false; }
+    if (!ok) {
+      el.setRangeText(text, el.selectionStart, el.selectionEnd, 'end');
+      el.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: text ? 'insertText' : 'deleteContent' }));
+    }
+    internalEditKind = '';
+  }
+  function onCopyCut(e, kind) {
+    if (!monitoring) return;
+    const { src, text } = internalAllowed() ? copySelection() : { src: '' };
+    if (!src) return block(e, kind, kind + '_blocked', selLen() + ' chars selected',
+      CONDITION === 'llm' ? 'You can only copy text from the chatbot, the task or your answer.' : kind === 'cut' ? 'Cutting text is disabled in this study.' : 'Copying is disabled in this study.');
+    e.preventDefault(); e.stopPropagation();
+    if (e.clipboardData) e.clipboardData.setData('text/plain', CLIP_NOTE);
+    internalClip = { text, src };
+    if (kind === 'cut' && (src === 'answer' || src === 'chat_input')) editField(document.activeElement, '', 'internal_cut');
+    count('inCopy'); logEvent(kind + '_allowed', `${text.length} chars from ${src}`);
+  }
+  document.addEventListener('copy', e => onCopyCut(e, 'copy'), true);
+  document.addEventListener('cut', e => onCopyCut(e, 'cut'), true);
+  document.addEventListener('paste', e => {
+    if (!monitoring) return;
+    const text = (e.clipboardData && e.clipboardData.getData('text')) || '';
+    const a = document.activeElement, target = a === answer ? 'answer' : a === $('chatInput') ? 'chat_input' : '';
+    // the clipboard still holds our note (or nothing), so nothing new was copied outside the study since
+    if (internalAllowed() && target && !a.disabled && internalClip && internalClip.text && (text === CLIP_NOTE || text === '')) {
+      e.preventDefault(); e.stopPropagation();
+      editField(a, internalClip.text, 'internal_paste');
+      count('inPaste');
+      if (target === 'answer' && internalClip.src === 'chatbot') count('chatToAnswer', internalClip.text.length);
+      logEvent('paste_allowed', `${internalClip.text.length} chars from ${internalClip.src} into ${target}`);
+      return;
+    }
+    block(e, 'paste', 'paste_blocked', (text === CLIP_NOTE ? 0 : text.length) + ' chars on clipboard',
+      CONDITION === 'llm' ? 'You can only paste text copied from the chatbot, the task or your answer.' : 'Pasting is disabled in this study.');
+  }, true);
+  document.addEventListener('beforeinput', e => {
+    const type = e.inputType || '';
+    if (!monitoring || !/^insertFrom(Paste|Drop|Yank)/.test(type)) return;
+    block(e, /Drop/.test(type) ? 'drop' : 'paste', 'insert_blocked', type, 'Pasting is disabled in this study.');
+  }, true);
+  document.addEventListener('dragstart', e => block(e, 'drop', 'drag_blocked', '', 'Dragging is disabled in this study.'), true);
+  document.addEventListener('dragover', e => { if (monitoring && e.dataTransfer) e.dataTransfer.dropEffect = 'none'; }, true);
+  document.addEventListener('drop', e => block(e, 'drop', 'drop_blocked', '', 'Dropping text or files is disabled in this study.'), true);
+  document.addEventListener('contextmenu', e => block(e, 'contextmenu', 'right_click_blocked', '', 'Right-clicking is disabled in this study.'), true);
+  document.addEventListener('keydown', e => {
+    if (!monitoring || !(e.ctrlKey || e.metaKey || e.altKey) || ['Control', 'Meta', 'Alt', 'Shift', 'AltGraph'].includes(e.key)) return;
+    if (e.getModifierState && e.getModifierState('AltGraph')) return;           // e.g. Polish letters typed with AltGr
+    if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.length === 1) return;     // Option + letter on a Mac types a character
+    const combo = [e.ctrlKey && 'Ctrl', e.metaKey && 'Meta', e.altKey && 'Alt', e.shiftKey && 'Shift', e.key].filter(Boolean).join('+');
+    const k = e.key.toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && ['t', 'n', 'w'].includes(k)) { e.preventDefault(); logEvent('new_tab_or_window_shortcut', combo); }
+    else logEvent('shortcut', combo);
+  }, true);
+
+  // leaving and coming back: tab hidden, window lost focus, full screen exited
+  const away = { hidden: 0, blur: 0, fs: 0 };
+  const AWAY = {
+    hidden: { n: 'tabSwitches', ms: 'hiddenMs', out: 'tab_hidden', back: 'tab_visible' },
+    blur: { n: 'blurs', ms: 'blurMs', out: 'window_blur', back: 'window_focus' },
+    fs: { n: 'fsExits', ms: 'fsMs', out: 'fullscreen_exit', back: 'fullscreen_enter' }
+  };
+  function goneAway(kind) {
+    if (!monitoring || away[kind]) return;
+    if (kind === 'blur' && performance.now() < blurGraceUntil) return;
+    away[kind] = performance.now();
+    count(AWAY[kind].n); logEvent(AWAY[kind].out);
+    showWarning(kind);
+  }
+  function cameBack(kind) {
+    if (!away[kind]) return;
+    const ms = performance.now() - away[kind]; away[kind] = 0;
+    count(AWAY[kind].ms, ms); logEvent(AWAY[kind].back, Math.round(ms) + ' ms away');
+  }
+  document.addEventListener('visibilitychange', () => { document.hidden ? goneAway('hidden') : cameBack('hidden'); });
+  window.addEventListener('blur', () => goneAway('blur'));
+  window.addEventListener('focus', () => cameBack('blur'));
+  const onFsChange = () => { if (!monitoring || !fsActive()) return; fsElement() ? cameBack('fs') : goneAway('fs'); };
+  document.addEventListener('fullscreenchange', onFsChange);
+  document.addEventListener('webkitfullscreenchange', onFsChange);
+
+  const WARN_TEXT = {
+    hidden: 'It looks like you left the study page.',
+    fs: 'It looks like you left full-screen mode.',
+    blur: 'It looks like you left the study page.'
+  };
+  const WARN_RANK = { blur: 1, fs: 2, hidden: 3 };
+  let warnKind = '';
+  function showWarning(kind) {
+    if (warnKind && WARN_RANK[warnKind] >= WARN_RANK[kind]) return;
+    warnKind = kind;
+    $('warnWhat').textContent = WARN_TEXT[kind];
+    $('warnTimer').hidden = !taskOpen;
+    $('warnBtn').textContent = fsActive() ? 'Return to full screen' : 'Continue';
+    if (!$('warn').hidden) return;
+    $('warn').hidden = false; logEvent('warning_shown', kind);
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  }
+  $('warnBtn').onclick = async () => {
+    if (fsActive() && !fsElement()) {
+      try { await fsRequest(); } catch (e) { fsFailed = true; logEvent('fullscreen_failed', e.message); }
+    }
+    cameBack('blur'); // they are clearly back on the page
+    $('warn').hidden = true; logEvent('warning_closed', warnKind); warnKind = '';
+    if (taskOpen) answer.focus();
+  };
+
+  $('fsNext').onclick = async () => {
+    if (FS_SUPPORTED) {
+      try { await fsRequest(); } catch (e) { fsFailed = true; }
+    }
+    D.fullscreen_supported = fsActive() ? 1 : 0;
+    studyT0 = performance.now(); monitoring = true;
+    logEvent('monitoring_started', fsActive() ? 'full screen' : 'full screen not available');
+    show('screen-intro');
+  };
+  function stopMonitoring() {
+    logEvent('monitoring_stopped');
+    monitoring = false; $('warn').hidden = true;
+    try { if (navigator.keyboard && navigator.keyboard.unlock) navigator.keyboard.unlock(); } catch (e) {}
+    if (fsElement()) Promise.resolve((document.exitFullscreen || document.webkitExitFullscreen).call(document)).catch(() => {});
+  }
+
+  // --- keystroke logging (answer box and chat box) ----------------------------------------
+  const keylog = Object.fromEntries(TASK_IDS.map(id => [id, []]));
+  const lastKey = { answer: 0, chat: 0 }, lastLen = { answer: 0, chat: 0 };
+  function keyRow(field, el, ev, extra) {
+    if (!taskOpen) return;
+    keylog[taskId].push(Object.assign({ field, t: Math.round(performance.now() - taskStart), event: ev, key: '', repeat: '',
+      input_type: '', inserted: '', no_key: '', text_len: el.value.length, caret: el.selectionStart ?? '' }, extra));
+  }
+  [['answer', answer], ['chat', $('chatInput')]].forEach(([field, el]) => {
+    el.addEventListener('keydown', e => { lastKey[field] = performance.now(); keyRow(field, el, 'keydown', { key: e.key, repeat: e.repeat ? 1 : 0 }); });
+    el.addEventListener('keyup', e => keyRow(field, el, 'keyup', { key: e.key }));
+    el.addEventListener('input', e => {
+      const len = el.value.length, delta = len - lastLen[field]; lastLen[field] = len;
+      const noKey = performance.now() - lastKey[field] > 150; // text appeared without a key press (dictation, autocomplete…)
+      const type = internalEditKind || e.inputType || '';
+      keyRow(field, el, 'input', { input_type: type, inserted: delta, no_key: noKey ? 1 : 0 });
+      if (field === 'answer' && taskOpen && /^insert/.test(type) && !/^insertFrom/.test(type) && type !== 'insertReplacementText' && delta > 0) {
+        if (delta > 1) E.multiInserts++;
+        if (noKey) E.charsNoKeys += delta;
+      }
+    });
+  });
+  function keyStats(id) {
+    const rows = keylog[id].filter(r => r.field === 'answer' && r.event === 'keydown');
+    const downs = rows.filter(r => !r.repeat).map(r => r.t);
+    const ikis = downs.slice(1).map((t, i) => t - downs[i]);
+    const sorted = [...ikis].sort((a, b) => a - b);
+    return {
+      keystrokes: downs.length,
+      deletions: rows.filter(r => r.key === 'Backspace' || r.key === 'Delete').length,
+      first_key_ms: downs.length ? downs[0] : '',
+      median_iki_ms: sorted.length ? sorted[Math.floor(sorted.length / 2)] : '',
+      pauses_over_2s: ikis.filter(x => x > 2000).length,
+      longest_pause_ms: ikis.length ? ikis.reduce((a, b) => Math.max(a, b), 0) : ''
+    };
+  }
+
+  // --- 1.5 questions --------------------------------------------------------------------
+  $('postNext').onclick = () => {
+    const names = CONDITION === 'llm' ? ['usedOther'] : ['usedAI', 'usedHelp'];
+    const ok = names.every(n => checked(n));
+    $('postErr').hidden = ok;
+    if (!ok) return;
+    D.used_ai_tools = CONDITION === 'brain' ? checked('usedAI') : '';
+    D.used_other_help = CONDITION === 'brain' ? checked('usedHelp') : '';
+    D.used_help_besides_chatbot = CONDITION === 'llm' ? checked('usedOther') : '';
+    D.finished_at = new Date().toISOString();
+    D.total_time_ms = Math.round(performance.now() - T0);
+    Object.assign(D, prefixed('total_', monitorSummary(TOT)));
+    stopMonitoring();
+    queueEvents('end');
+    queue(`${base()}_summary.csv`, csv([COLS, COLS.map(k => D[k])]));
+    show('screen-end');
+    finalSave();
+  };
+
+  // --- saving + back to Prolific ------------------------------------------------------
+  async function finalSave() {
+    $('retryBtn').hidden = true;
+    if (!CONFIG.DATAPIPE_EXPERIMENT_ID) { $('saveStatus').hidden = true; $('testNote').hidden = false; done(); return; }
+    $('saveStatus').hidden = false; $('saveStatus').style.color = '';
+    $('saveStatus').textContent = 'Saving your responses… please don’t close this page.';
+    const ok = await flush();
+    if (ok) { $('saveStatus').hidden = true; done(); }
+    else {
+      $('saveStatus').textContent = 'Saving failed. Please check your internet connection and try again.';
+      $('saveStatus').style.color = 'var(--error)';
+      $('retryBtn').hidden = false;
+    }
+  }
+  $('retryBtn').onclick = finalSave;
+  function done() {
+    inProgress = false;
+    $('endText').hidden = false;
+    if (CONFIG.PROLIFIC_COMPLETION_URL) { $('returnBtn').href = CONFIG.PROLIFIC_COMPLETION_URL; $('returnBtn').hidden = false; }
+    else $('endText').textContent = 'Your responses have been recorded. You can now close this page.';
+  }
+
+  // --- data files -----------------------------------------------------------------------
+  const MONITOR_COLS = ['copy_attempts', 'cut_attempts', 'paste_attempts', 'drag_drop_attempts', 'right_click_attempts',
+    'tab_switches', 'time_hidden_ms', 'focus_losses', 'time_unfocused_ms', 'fullscreen_exits', 'time_out_of_fullscreen_ms',
+    'allowed_copies', 'allowed_pastes', 'chars_pasted_from_chatbot_into_answer'];
+  const TASK_COLS = id => ['position', 'text', 'word_count', 'time_ms', 'timed_out', ...MONITOR_COLS,
+    'keystrokes', 'deletions', 'first_key_ms', 'median_iki_ms', 'pauses_over_2s', 'longest_pause_ms',
+    'multi_char_inserts', 'chars_inserted_without_keys', 'chat_messages', 'first_chat_ms'].map(k => `${id}_${k}`);
+  const COLS = ['condition', 'prolific_id', 'prolific_id_source', 'study_id', 'session_id', 'consent', 'started_at', 'task_order',
+    'fullscreen_supported', ...TASK_IDS.flatMap(TASK_COLS),
+    'used_ai_tools', 'used_other_help', 'used_help_besides_chatbot', ...MONITOR_COLS.map(k => 'total_' + k),
+    'finished_at', 'total_time_ms', 'fast_test_mode'];
+  const csvCell = v => { const s = String(v ?? ''); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const csv = rows => rows.map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
+  const chatCSV = id => csv([['prolific_id', 'condition', 'task', 'turn', 'role', 'ms_since_task_start', 'text'],
+    ...chats[id].map((m, i) => [D.prolific_id, CONDITION, id, i + 1, m.role, m.t, m.content])]);
+  const keysCSV = id => csv([['prolific_id', 'condition', 'task', 'seq', 'field', 'ms_since_task_start', 'event', 'key', 'repeat',
+    'input_type', 'chars_inserted', 'no_key_before', 'text_length', 'caret'],
+    ...keylog[id].map((r, i) => [D.prolific_id, CONDITION, id, i + 1, r.field, r.t, r.event, r.key, r.repeat, r.input_type, r.inserted, r.no_key, r.text_len, r.caret])]);
+  function queueEvents(label) {
+    const from = eventsSaved; eventsSaved = events.length;
+    queue(`${base()}_events_${label}.csv`, csv([['prolific_id', 'condition', 'seq', 'ms_since_start', 'clock_time', 'screen', 'task', 'ms_since_task_start', 'event', 'detail'],
+      ...events.slice(from).map((r, i) => [D.prolific_id, CONDITION, from + i + 1, r.t, r.clock, r.screen, r.task, r.task_ms, r.type, r.detail])]));
+  }
+  const base = () => `creativity_${CONDITION}_${(D.prolific_id || 'noid').replace(/[^\w-]+/g, '_')}_${D.started_at.replace(/[:.]/g, '-')}`;
+
+  // DataPipe upload queue: each file is sent once; failed files stay queued for a retry
+  const pending = new Map();
+  function queue(name, text) { pending.set(name, text); }
+  let chain = Promise.resolve(true);
+  function flush() { chain = chain.then(doFlush, doFlush); return chain; } // one upload run at a time
+  async function doFlush() {
+    if (!CONFIG.DATAPIPE_EXPERIMENT_ID) { pending.clear(); return true; }
+    let ok = true;
+    for (const [name, data] of [...pending]) {
+      try {
+        const r = await fetch('https://pipe.jspsych.org/api/data/', {
+          method: 'POST', headers: { 'Content-Type': 'application/json', Accept: '*/*' },
+          body: JSON.stringify({ experimentID: CONFIG.DATAPIPE_EXPERIMENT_ID, filename: name, data })
+        });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        pending.delete(name);
+      } catch (e) { ok = false; console.warn('upload failed:', name, e.message); }
+    }
+    return ok;
+  }
+
+  // for testing: set ?fast=1 in the URL to shorten all timers (10 s min, 30 s max, 5 s chat delay)
+  if (URLP.get('fast') === '1') { Object.assign(CONFIG, { TASK_MIN_SECONDS: 10, TASK_MAX_SECONDS: 30, CHAT_DELAY_SECONDS: 5 }); D.fast_test_mode = 1; }
+
+  window.experiment = { D, CONFIG, chats, events, keylog, TOT, get pending() { return [...pending.keys()]; } };
+})();
+</script>
+</body>
+</html>
