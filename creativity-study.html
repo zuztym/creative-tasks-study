@@ -90,6 +90,24 @@
   .chat-input:disabled { opacity: .55; }
   .chat-form .btn { padding: 10px 20px; font-size: 1rem; }
 
+  /* ---------- rating scales (end of the study) ---------- */
+  .rate { margin: 0 0 2rem; max-width: 640px; }
+  .rate .q { margin-bottom: .6rem; }
+  .scale { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+  .scale label { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px 0; cursor: pointer; font-size: .95rem; border-radius: 6px; }
+  .scale label:hover { background: var(--field); }
+  .scale input, .grid input { width: 20px; height: 20px; accent-color: var(--teal); margin: 0; cursor: pointer; }
+  .scale-ends { display: flex; justify-content: space-between; gap: 16px; color: var(--muted); font-size: .9rem; margin-top: .2rem; }
+  .missing .q, .grid tr.missing th { color: var(--error); }
+  .grid { border-collapse: collapse; width: 100%; max-width: 720px; margin: .6rem 0 0; table-layout: fixed; }
+  .grid thead th:first-child { width: 30%; }
+  .grid th, .grid td { padding: 9px 6px; border-bottom: 1px solid var(--line); text-align: center; }
+  .grid thead th { font-weight: 600; font-size: .95rem; border-bottom: 2px solid var(--line); vertical-align: bottom; }
+  .grid thead th span { display: block; font-weight: 400; font-size: .8rem; color: var(--muted); line-height: 1.25; }
+  .grid tbody th { text-align: left; font-weight: 500; }
+  .grid td label { display: flex; justify-content: center; padding: 4px 0; cursor: pointer; }
+  .grid tbody tr:hover { background: var(--field); }
+
   /* ---------- modal ---------- */
   .modal { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
   .modal-card { background: #fff; border-radius: 10px; max-width: 520px; width: 100%; padding: 28px 30px; box-shadow: 0 20px 60px rgba(0,0,0,.2); }
@@ -147,14 +165,14 @@
     <p>This study is conducted by Zuzanna Tymieniecka at Kühne Logistics University.</p>
 
     <h2>What will I be asked to do?</h2>
-    <p>For each of the three tasks, you will come up with a creative idea and describe it in writing. Each task takes between 4 and 8 minutes.<span data-cond="llm"> During the tasks, you will work with an AI chatbot provided in the study.</span> At the end, you will answer <span data-cond="brain">two short questions</span><span data-cond="llm">a short question</span> about how you completed the tasks. The whole study takes about 25 minutes.</p>
+    <p>For each of the three tasks, you will come up with a creative idea and describe it in writing.<span data-cond="llm"> During the tasks, you will work with an AI chatbot provided in the study.</span> At the end, you will answer a few short questions about how you completed the tasks and how you feel. The whole study takes 15–20 minutes.</p>
     <p>Taking part is completely voluntary. You can stop at any time, without giving a reason, by closing this page and returning your submission on Prolific.</p>
 
     <h2>Full-screen mode</h2>
     <p>The study runs in full-screen mode. Please stay on the study page until you have finished. <span data-cond="brain">Please do not use any outside help during the study, such as AI tools, internet searches or help from other people.</span><span data-cond="llm">Please do not use any outside help during the study, such as other AI tools, internet searches or help from other people. Use only the chatbot provided in the study.</span></p>
 
     <h2>What data will be collected?</h2>
-    <p>We will record your written answers, your <span data-cond="brain">answers to the final questions</span><span data-cond="llm">answer to the final question</span> and your Prolific ID. We will also record general information about how you worked on the tasks, such as timing, typing activity and whether you stayed on the study page.<span data-cond="llm"> Your conversation with the chatbot will also be recorded.</span> We will not ask for your name or contact details. Please do not include any information that could identify you in your answers<span data-cond="llm"> or in your messages to the chatbot</span>.</p>
+    <p>We will record your written answers, your answers to the final questions and your Prolific ID. We will also record general information about how you worked on the tasks, such as timing, typing activity and whether you stayed on the study page.<span data-cond="llm"> Your conversation with the chatbot will also be recorded.</span> We will not ask for your name or contact details. Please do not include any information that could identify you in your answers<span data-cond="llm"> or in your messages to the chatbot</span>.</p>
 
     <div data-cond="llm">
       <h2>How does the chatbot work?</h2>
@@ -217,17 +235,16 @@
     <h1>In a moment, you will proceed to three creative tasks.</h1>
 
     <div data-cond="brain">
-      <p class="gap">You will have <b>up to 8 minutes</b> for each task. Please spend at least 4 minutes on each one. After 4 minutes, you may move on whenever you are finished. Your answer for each task must be at least 20 words long.</p>
+      <p class="gap">Your goal is to come up with an idea that is as creative as possible, meaning that it is both original and suitable for the task. For each task, write your final answer in the grey text box. Your answer for each task must be at least 20 words long. There is no time limit.</p>
       <p class="gap">Please complete the tasks on your own, without any outside help. This includes AI tools, the internet, and other people.</p>
       <p class="gap"><b>IMPORTANT:</b> Please do not use outside tools such as ChatGPT, other AI tools, or Google for these tasks. We review every submission, and responses made with outside help will be marked as invalid. Please come up with your ideas on your own.</p>
     </div>
 
     <div data-cond="llm">
       <p class="gap">You will work with an AI chatbot to complete the tasks. Your goal is to come up with an idea that is as creative as possible, meaning that it is both original and suitable for the task.</p>
-      <p><b>Step 1: Think on your own (2 minutes).</b> Before you use the chatbot, spend 2 minutes brainstorming by yourself. Write down any ideas that come to mind, even rough ones.</p>
-      <p><b>Step 2: Work with the chatbot.</b> After 2 minutes, the chatbot will become available and you can start using it. <b>You can share the ideas you came up with, ask it for new ones, ask for feedback, or build on its suggestions.</b> You may contribute as much of your own thinking as you like, but please talk your idea through with the chatbot rather than working alone.</p>
-      <p>Keep going until you have an idea that feels complete and that you are happy with. You can copy and paste text between the chatbot and your answer.</p>
-      <p class="gap">You will have <b>up to 8 minutes</b> for each task. Please spend at least 4 minutes on each one. After 4 minutes, you may move on whenever you are finished. Your answer for each task must be at least 20 words long.</p>
+      <p><b>Step 1: Discuss your idea with the chatbot.</b> You can share your own ideas, ask it for new ones, ask for feedback, or build on its suggestions. You may contribute as much of your own thinking as you like, but you need to discuss your idea with the chatbot rather than working alone. For each task, you need to send <b>at least 5 messages</b> to the chatbot. Keep going until you have an idea that feels complete and that you are happy with.</p>
+      <p><b>Step 2: Write your final answer in the answer field.</b> You can copy and paste text between the chatbot and the answer field.</p>
+      <p class="gap">There is no time limit.</p>
     </div>
 
     <div class="actions"><button class="btn" id="introNext" style="font-weight:600">Proceed to the task</button></div>
@@ -240,11 +257,11 @@
     <div class="task-main">
       <div class="task-bar">
         <span><b>Word count:</b> <span class="light" id="wordCount">0</span></span>
-        <span><b>Timer:</b> <span class="light" id="timer">08:00</span></span>
+        <span id="timerWrap"><b>Timer:</b> <span class="light" id="timer"></span></span>
       </div>
       <div class="prompt" id="taskPrompt"></div>
       <label for="answer" class="light" id="taskInstr" style="display:block"></label>
-      <textarea class="answer-box" id="answer" spellcheck="true"></textarea>
+      <textarea class="answer-box" id="answer" spellcheck="true" placeholder="Write your final answer here…"></textarea>
       <div class="actions">
         <span class="hint" id="finishHint" aria-live="polite"></span>
         <button class="btn" id="taskFinish" style="font-weight:600" disabled>Finish writing</button>
@@ -310,6 +327,36 @@
   </div>
 </section>
 
+<!-- Ratings: motivation, enjoyment, interest, difficulty, effort (1–7) ------------ -->
+<section class="screen" id="screen-ratings" hidden>
+  <div class="slide">
+    <p class="q-strong" style="margin-bottom:1.8rem">Please answer the following questions.</p>
+    <div id="ratingsBox"></div>
+    <p class="err" id="ratingsErr" hidden>Please answer all questions to continue.</p>
+    <div class="actions"><button class="btn" id="ratingsNext">Continue</button></div>
+  </div>
+</section>
+
+<!-- Current mood: I-PANAS-SF (1–5) --------------------------------------------- -->
+<section class="screen" id="screen-panas" hidden>
+  <div class="slide">
+    <p class="q-strong">At the present moment, to what extent do you feel …</p>
+    <p class="note">1 = very slightly or not at all, 5 = extremely</p>
+    <table class="grid" id="panasTable"></table>
+    <p class="err" id="panasErr" hidden>Please answer all items to continue.</p>
+    <div class="actions"><button class="btn" id="panasNext">Continue</button></div>
+  </div>
+</section>
+
+<!-- Optional comments --------------------------------------------------------------- -->
+<section class="screen" id="screen-comments" hidden>
+  <div class="slide">
+    <label for="commentsInput" class="q-strong" style="display:block;margin-bottom:1rem">If you have any comments, please write them below. This field is optional.</label>
+    <textarea class="text-input" id="commentsInput" rows="7" maxlength="3000" style="resize:vertical"></textarea>
+    <div class="actions"><button class="btn" id="commentsNext">Continue</button></div>
+  </div>
+</section>
+
 <!-- End: back to Prolific ------------------------------------------------------ -->
 <section class="screen" id="screen-end" hidden>
   <div class="slide">
@@ -330,7 +377,6 @@
     <h2 id="warnTitle">Please return to the study</h2>
     <p id="warnWhat"></p>
     <p>This has been recorded. Please stay on this page in full-screen mode until you have finished the study.</p>
-    <p id="warnTimer"><b>The timer for this task is still running.</b></p>
     <div class="actions"><button class="btn" id="warnBtn">Return to full screen</button></div>
   </div>
 </div>
@@ -344,7 +390,7 @@
   let CONDITION = ''; // 'brain' or 'llm': assigned by the worker when the page opens (see creativity-study-worker.js)
   const CONFIG = {
     // DataPipe experiment ID (pipe.jspsych.org). Leave '' to run without saving (test mode).
-    DATAPIPE_EXPERIMENT_ID: '',
+    DATAPIPE_EXPERIMENT_ID: '2lyPDEA26bvc',
     // Completion URL from your Prolific study (ends in ?cc=YOURCODE).
     PROLIFIC_COMPLETION_URL: '',
     // Optional: a Prolific URL for people who do not consent or arrive when the study is full.
@@ -353,11 +399,13 @@
     // It assigns conditions (max. 10 per condition, set on the worker) and runs the ChatGPT chatbot.
     // Leave '' to test without it: conditions are then drawn at random with no limit and the chatbot is off.
     // For testing a specific condition without using up a place, add ?condition=brain or ?condition=llm to the URL.
-    WORKER_URL: 'https://creative-study-chatbot-openai.zuzanna-tymieniecka.workers.dev',
-    TASK_MAX_SECONDS: 8 * 60,    // task is submitted automatically at this point
-    TASK_MIN_SECONDS: 4 * 60,    // "Finish writing" unlocks after this
-    MIN_WORDS: 20,
-    CHAT_DELAY_SECONDS: 2 * 60,  // LLM condition: chatbot unlocks after this
+    WORKER_URL: 'creative-study-chatbot-openai.zuzanna-tymieniecka.workers.dev',
+    TASK_MAX_SECONDS: 0,         // 0 = no time limit; otherwise the task is submitted automatically after this
+    TASK_MIN_SECONDS: 0,         // 0 = participants can finish at any time; otherwise "Finish writing" unlocks after this
+    MIN_WORDS_BRAIN: 20,         // Brain condition: minimum words in the answer
+    MIN_WORDS_LLM: 0,            // LLM condition: no minimum (the answer just cannot be empty)
+    MIN_CHAT_MESSAGES: 5,        // LLM condition: messages that must be sent to (and answered by) the chatbot per task
+    CHAT_DELAY_SECONDS: 0,       // LLM condition: 0 = chatbot available straight away
     RANDOMIZE_TASK_ORDER: false  // false = toy, then dining table, then gift; true = random order per participant
   };
 
@@ -434,6 +482,7 @@
       return;
     }
     inProgress = true;
+    reportStage('consented');
     if (D.prolific_id) show('screen-fullscreen');
     else { show('screen-pid'); $('pidInput').focus(); }
   };
@@ -458,15 +507,27 @@
 
   function startTask(i) {
     taskIdx = i; taskId = ORDER[i];
-    E = newCounters(); E.multiInserts = 0; E.charsNoKeys = 0; E.firstChatMs = '';
+    E = newCounters(); E.multiInserts = 0; E.charsNoKeys = 0; E.firstChatMs = ''; E.typedAnswer = 0; E.typedChat = 0;
+    reportStage(`task${i + 1}_started`);
     lastLen.answer = 0; lastLen.chat = 0;
     renderPrompt($('taskPrompt'), TASKS[taskId]);
     const next = i < ORDER.length - 1 ? 'the next task' : 'the next part of the study';
     const dur = s => s % 60 ? `${s} seconds` : `${s / 60} minute${s === 60 ? '' : 's'}`;
-    $('taskInstr').textContent = `Describe your idea below. The answer needs to have at least ${CONFIG.MIN_WORDS} words. ` +
-      `You have a maximum of ${dur(CONFIG.TASK_MAX_SECONDS)} to complete the task. ` +
-      `If you finish earlier, you will be able to proceed to ${next} after ${dur(CONFIG.TASK_MIN_SECONDS)}.` +
-      (CONDITION === 'llm' ? ` The chatbot will become available after the first ${dur(CONFIG.CHAT_DELAY_SECONDS)}.` : '');
+    const parts = CONDITION === 'llm'
+      ? [`Discuss your idea with the chatbot${window.innerWidth > 800 ? ' on the right' : ' below'} and send it at least ${CONFIG.MIN_CHAT_MESSAGES} messages. ` +
+         'Then write your final answer in the field below.']
+      : [`Write your final answer in the field below. It needs to have at least ${CONFIG.MIN_WORDS_BRAIN} words.`];
+    if (CONFIG.TASK_MAX_SECONDS) parts.push(`You have a maximum of ${dur(CONFIG.TASK_MAX_SECONDS)} to complete the task.`);
+    if (CONFIG.TASK_MIN_SECONDS) parts.push(`You will be able to proceed to ${next} after ${dur(CONFIG.TASK_MIN_SECONDS)}.`);
+    if (CONDITION === 'llm' && CONFIG.CHAT_DELAY_SECONDS) parts.push(`The chatbot will become available after the first ${dur(CONFIG.CHAT_DELAY_SECONDS)}.`);
+    // show where the final answer goes in bold (only if the phrase is in the text)
+    const text = parts.join(' '), phrase = ['field below', 'grey box'].find(ph => text.includes(ph));
+    if (phrase) {
+      const at = text.indexOf(phrase), strong = document.createElement('b');
+      strong.textContent = phrase;
+      $('taskInstr').replaceChildren(text.slice(0, at), strong, text.slice(at + phrase.length));
+    } else $('taskInstr').textContent = text;
+    $('timerWrap').hidden = !CONFIG.TASK_MAX_SECONDS;
     answer.value = ''; $('wordCount').textContent = '0';
     if (CONDITION === 'llm') {
       $('taskWrap').classList.add('llm'); $('chat').hidden = false;
@@ -485,9 +546,8 @@
   function tick() {
     if (!taskOpen) return;
     const el = elapsedS();
-    const left = Math.max(0, Math.ceil(CONFIG.TASK_MAX_SECONDS - el));
-    $('timer').textContent = mmss(left);
-    $('timer').classList.toggle('low', left <= 60);
+    const left = CONFIG.TASK_MAX_SECONDS ? Math.max(0, Math.ceil(CONFIG.TASK_MAX_SECONDS - el)) : Infinity;
+    if (CONFIG.TASK_MAX_SECONDS) { $('timer').textContent = mmss(left); $('timer').classList.toggle('low', left <= 60); }
     updateFinish();
     if (CONDITION === 'llm') {
       const wait = Math.ceil(CONFIG.CHAT_DELAY_SECONDS - el);
@@ -496,11 +556,18 @@
     }
     if (left <= 0) submitTask(true);
   }
+  const minWords = () => CONDITION === 'llm' ? CONFIG.MIN_WORDS_LLM : CONFIG.MIN_WORDS_BRAIN;
+  const answeredMessages = () => (chats[taskId] || []).filter(m => m.role === 'assistant').length;
   function updateFinish() {
     const waitS = Math.ceil(CONFIG.TASK_MIN_SECONDS - elapsedS());
-    const n = words(answer.value);
-    $('finishHint').textContent = waitS <= 0 && n < CONFIG.MIN_WORDS ? `Your answer needs at least ${CONFIG.MIN_WORDS} words (${n} so far)` : '';
-    $('taskFinish').disabled = waitS > 0 || n < CONFIG.MIN_WORDS;
+    const n = words(answer.value), need = Math.max(1, minWords());
+    const msgs = CONDITION === 'llm' ? answeredMessages() : Infinity;
+    let hint = '';
+    if (waitS > 0) hint = `You can finish in ${m_ss(waitS)}`;
+    else if (msgs < CONFIG.MIN_CHAT_MESSAGES) hint = `Send at least ${CONFIG.MIN_CHAT_MESSAGES} messages to the chatbot (${msgs} so far)`;
+    else if (n < need) hint = minWords() > 0 ? `Your answer needs at least ${need} words (${n} so far)` : 'Write your final answer in the answer field';
+    $('finishHint').textContent = hint;
+    $('taskFinish').disabled = !!hint;
   }
   answer.addEventListener('input', () => { $('wordCount').textContent = words(answer.value); if (taskOpen) updateFinish(); });
 
@@ -528,6 +595,12 @@
     D[p + 'chars_inserted_without_keys'] = E.charsNoKeys;
     D[p + 'chat_messages'] = CONDITION === 'llm' ? chats[taskId].filter(m => m.role === 'user').length : '';
     D[p + 'first_chat_ms'] = CONDITION === 'llm' ? E.firstChatMs : '';
+    D[p + 'answer_chars'] = answer.value.length;                       // length of the submitted answer
+    D[p + 'chars_typed'] = E.typedAnswer;                              // characters typed with the keyboard in the answer box
+    D[p + 'chat_chars_typed'] = CONDITION === 'llm' ? E.typedChat : ''; // characters typed in the chat box
+    D[p + 'chat_chars_sent'] = CONDITION === 'llm'                      // total length of the messages sent to the chatbot
+      ? chats[taskId].filter(m => m.role === 'user').reduce((n, m) => n + m.content.length, 0) : '';
+    reportStage(`task${taskIdx + 1}_done`);
     // save straight away, in case the participant leaves later
     queue(`${base()}_task${taskIdx + 1}.csv`, csv([COLS, COLS.map(k => D[k])]));
     if (CONDITION === 'llm') { setChatLocked(true, true); queue(`${base()}_chat_${taskId}.csv`, chatCSV(taskId)); }
@@ -548,7 +621,7 @@
     $('chat').classList.toggle('locked', locked);
     $('chatInput').disabled = locked; $('chatSend').disabled = locked || chatBusy;
     if (!locked) {
-      $('chatEmpty').textContent = 'The chatbot is now available. Press Enter to send a message, or Shift + Enter for a new line.';
+      $('chatEmpty').textContent = `Discuss your idea with the chatbot here (at least ${CONFIG.MIN_CHAT_MESSAGES} messages). Press Enter to send a message, or Shift + Enter for a new line.`;
       if (!$('chatEmpty').hidden) $('chatInput').focus();
     } else if (ended) $('chatInput').value = '';
   }
@@ -569,37 +642,80 @@
       .replace(/(^|[^*])\*(?!\s)(.+?)\*(?!\*)/g, '$1<i>$2</i>')
       .replace(/`([^`]+)`/g, '<code>$1</code>');
   }
+  // Sends the conversation to the worker and shows the reply word by word as it arrives (streaming).
+  // If the worker answers with a complete reply instead ({ reply }), that is shown as well.
   async function sendChat(text) {
     if (chatBusy || !taskOpen) return;
     const forTask = taskId, chat = chats[forTask], started = taskStart;
+    const onScreen = () => taskId === forTask && taskOpen; // false once this task has been submitted
     chatBusy = true; $('chatSend').disabled = true;
     const t = Math.round(performance.now() - started);
     if (E.firstChatMs === '') E.firstChatMs = t;
     chat.push({ role: 'user', content: text, t });
     addMsg('user', text);
-    const typing = addMsg('assistant', '…'); typing.classList.add('typing');
+    const bubble = addMsg('assistant', '…'); bubble.classList.add('typing');
+    const ctl = new AbortController(); const timeout = setTimeout(() => ctl.abort(), 120000);
+    let replyText = '';
+    const show = () => {
+      if (!onScreen()) return;
+      bubble.classList.remove('typing'); bubble.innerHTML = renderMd(replyText);
+      $('chatLog').scrollTop = $('chatLog').scrollHeight;
+    };
     try {
       if (!CONFIG.WORKER_URL) throw new Error('The chatbot is not configured (WORKER_URL is empty).');
-      const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 60000);
       const r = await fetch(workerUrl('/chat'), {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal,
-        body: JSON.stringify({ messages: chat.filter(m => m.role !== 'error').map(m => ({ role: m.role, content: m.content })) })
+        body: JSON.stringify({ stream: true, messages: chat.filter(m => m.role !== 'error').map(m => ({ role: m.role, content: m.content })) })
       });
-      clearTimeout(to);
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok || !j.reply) throw new Error(j.error || 'HTTP ' + r.status);
-      typing.remove();
-      chat.push({ role: 'assistant', content: j.reply, t: Math.round(performance.now() - started) });
-      if (taskId === forTask && taskOpen) addMsg('assistant', j.reply);
+      if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || 'HTTP ' + r.status); }
+
+      if (!(r.headers.get('Content-Type') || '').includes('text/event-stream') || !r.body) {
+        // the worker sent the whole reply at once
+        const j = await r.json().catch(() => ({}));
+        if (!j.reply) throw new Error(j.error || 'Empty reply');
+        replyText = j.reply; show();
+      } else {
+        // read the stream: events are separated by blank lines; each has one or more "data:" lines
+        const reader = r.body.getReader(), decoder = new TextDecoder();
+        let buffer = '', dataLines = [];
+        const handleEvent = () => {
+          if (!dataLines.length) return;
+          const data = dataLines.join('\n'); dataLines = [];
+          if (data === '[DONE]') return;
+          let ev; try { ev = JSON.parse(data); } catch { return; }
+          if (ev.type === 'response.output_text.delta' || ev.type === 'response.refusal.delta') { replyText += ev.delta || ''; show(); }
+          if (ev.type === 'error' || ev.type === 'response.failed')
+            throw new Error(ev.message || (ev.error && ev.error.message) || (ev.response && ev.response.error && ev.response.error.message) || 'The AI service encountered an error.');
+        };
+        const processLine = line => {
+          if (line === '') handleEvent();
+          else if (line.startsWith('data:')) dataLines.push(line.slice(5).replace(/^ /, ''));
+        };
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split(/\r?\n/); buffer = lines.pop();
+          lines.forEach(processLine);
+        }
+        buffer += decoder.decode();
+        if (buffer) processLine(buffer);
+        handleEvent();
+      }
+      if (!replyText.trim()) throw new Error('The chatbot returned an empty reply.');
+      chat.push({ role: 'assistant', content: replyText, t: Math.round(performance.now() - started) });
     } catch (e) {
-      typing.remove();
+      bubble.remove();
       // drop the unanswered question so the conversation stays valid for the next try
+      // (if part of a reply had already arrived, it is kept in the record)
       const last = chat.pop();
-      chat.push({ role: 'error', content: `${last.content}  [not answered: ${e.message}]`, t: last.t });
-      if (taskId === forTask && taskOpen) addMsg('error', 'The chatbot could not respond. Please try again.');
+      chat.push({ role: 'error', content: `${last.content}  [not answered: ${e.message}]` + (replyText ? `  [partial reply: ${replyText}]` : ''), t: last.t });
+      if (onScreen()) addMsg('error', 'The chatbot could not respond. Please try again.');
       console.warn('chat error:', e.message);
     } finally {
+      clearTimeout(timeout);
       chatBusy = false;
+      if (taskOpen) updateFinish();
       if (taskOpen && !$('chat').classList.contains('locked')) { $('chatSend').disabled = false; $('chatInput').focus(); }
     }
   }
@@ -632,14 +748,14 @@
   const fsActive = () => FS_SUPPORTED && !fsFailed;
 
   function newCounters() { return { copy: 0, cut: 0, paste: 0, drop: 0, contextmenu: 0, tabSwitches: 0, hiddenMs: 0, blurs: 0, blurMs: 0, fsExits: 0, fsMs: 0,
-    inCopy: 0, inPaste: 0, chatToAnswer: 0 }; }
+    inCopy: 0, inPaste: 0, chatToAnswer: 0, newTab: 0 }; }
   const TOT = newCounters();
   function count(key, n = 1) { TOT[key] += n; if (taskOpen && E) E[key] += n; }
   function monitorSummary(c) {
     return {
       copy_attempts: c.copy, cut_attempts: c.cut, paste_attempts: c.paste, drag_drop_attempts: c.drop, right_click_attempts: c.contextmenu,
       tab_switches: c.tabSwitches, time_hidden_ms: Math.round(c.hiddenMs), focus_losses: c.blurs, time_unfocused_ms: Math.round(c.blurMs),
-      fullscreen_exits: c.fsExits, time_out_of_fullscreen_ms: Math.round(c.fsMs),
+      fullscreen_exits: c.fsExits, time_out_of_fullscreen_ms: Math.round(c.fsMs), new_tab_shortcuts: c.newTab,
       allowed_copies: CONDITION === 'llm' ? c.inCopy : '', allowed_pastes: CONDITION === 'llm' ? c.inPaste : '',
       chars_pasted_from_chatbot_into_answer: CONDITION === 'llm' ? c.chatToAnswer : ''
     };
@@ -741,7 +857,7 @@
     if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.length === 1) return;     // Option + letter on a Mac types a character
     const combo = [e.ctrlKey && 'Ctrl', e.metaKey && 'Meta', e.altKey && 'Alt', e.shiftKey && 'Shift', e.key].filter(Boolean).join('+');
     const k = e.key.toLowerCase();
-    if ((e.ctrlKey || e.metaKey) && ['t', 'n', 'w'].includes(k)) { e.preventDefault(); logEvent('new_tab_or_window_shortcut', combo); }
+    if ((e.ctrlKey || e.metaKey) && ['t', 'n', 'w'].includes(k)) { e.preventDefault(); count('newTab'); logEvent('new_tab_or_window_shortcut', combo); }
     else logEvent('shortcut', combo);
   }, true);
 
@@ -782,7 +898,7 @@
     if (warnKind && WARN_RANK[warnKind] >= WARN_RANK[kind]) return;
     warnKind = kind;
     $('warnWhat').textContent = WARN_TEXT[kind];
-    $('warnTimer').hidden = !taskOpen;
+    if ($('warnTimer')) $('warnTimer').hidden = !taskOpen || !CONFIG.TASK_MAX_SECONDS;
     $('warnBtn').textContent = fsActive() ? 'Return to full screen' : 'Continue';
     if (!$('warn').hidden) return;
     $('warn').hidden = false; logEvent('warning_shown', kind);
@@ -804,6 +920,9 @@
     D.fullscreen_supported = fsActive() ? 1 : 0;
     studyT0 = performance.now(); monitoring = true;
     logEvent('monitoring_started', fsActive() ? 'full screen' : 'full screen not available');
+    reportStage('instructions');
+    // first data file: saved before the tasks, so people who drop out early still appear in the data
+    queue(`${base()}_start.csv`, csv([COLS, COLS.map(k => D[k])])); flush();
     show('screen-intro');
   };
   function stopMonitoring() {
@@ -822,7 +941,11 @@
       input_type: '', inserted: '', no_key: '', text_len: el.value.length, caret: el.selectionStart ?? '' }, extra));
   }
   [['answer', answer], ['chat', $('chatInput')]].forEach(([field, el]) => {
-    el.addEventListener('keydown', e => { lastKey[field] = performance.now(); keyRow(field, el, 'keydown', { key: e.key, repeat: e.repeat ? 1 : 0 }); });
+    el.addEventListener('keydown', e => {
+      lastKey[field] = performance.now(); keyRow(field, el, 'keydown', { key: e.key, repeat: e.repeat ? 1 : 0 });
+      const altGr = e.getModifierState && e.getModifierState('AltGraph');
+      if (taskOpen && E && e.key.length === 1 && (!(e.ctrlKey || e.metaKey) || altGr)) E[field === 'answer' ? 'typedAnswer' : 'typedChat']++;
+    });
     el.addEventListener('keyup', e => keyRow(field, el, 'keyup', { key: e.key }));
     el.addEventListener('input', e => {
       const len = el.value.length, delta = len - lastLen[field]; lastLen[field] = len;
@@ -859,6 +982,82 @@
     D.used_ai_tools = CONDITION === 'brain' ? checked('usedAI') : '';
     D.used_other_help = CONDITION === 'brain' ? checked('usedHelp') : '';
     D.used_help_besides_chatbot = CONDITION === 'llm' ? checked('usedOther') : '';
+    reportStage('questionnaires');
+    show('screen-ratings');
+  };
+
+  // --- final questionnaires --------------------------------------------------------------
+  const RATINGS = [ // 1 = not at all, 7 = very much
+    ['motivation', 'To what extent were you motivated to complete the study?'],
+    ['enjoyment', 'To what extent did you enjoy doing the tasks?'],
+    ['interest', 'To what extent did you think the study was interesting?'],
+    ['difficulty', 'To what extent were the tasks difficult?'],
+    ['effort', 'How much effort did you put into completing the tasks?']
+  ];
+  const PANAS = ['Upset', 'Hostile', 'Alert', 'Ashamed', 'Inspired', 'Nervous', 'Determined', 'Attentive', 'Afraid', 'Active'];
+  const PANAS_POSITIVE = ['Alert', 'Inspired', 'Determined', 'Attentive', 'Active'];
+  const PANAS_NEGATIVE = ['Upset', 'Hostile', 'Ashamed', 'Nervous', 'Afraid'];
+  const panasKey = a => 'panas_' + a.toLowerCase();
+
+  // build the 1–7 questions
+  RATINGS.forEach(([id, q]) => {
+    const wrap = document.createElement('div'); wrap.className = 'rate'; wrap.id = 'rate-' + id;
+    const qEl = document.createElement('p'); qEl.className = 'q'; qEl.id = 'rateQ-' + id; qEl.textContent = q;
+    const scale = document.createElement('div'); scale.className = 'scale'; scale.style.setProperty('--n', 7);
+    scale.setAttribute('role', 'radiogroup'); scale.setAttribute('aria-labelledby', qEl.id);
+    for (let v = 1; v <= 7; v++) {
+      const l = document.createElement('label'), r = document.createElement('input');
+      r.type = 'radio'; r.name = 'rate_' + id; r.value = v;
+      r.setAttribute('aria-label', v + (v === 1 ? ' (not at all)' : v === 7 ? ' (very much)' : ''));
+      l.append(String(v), r); scale.append(l);
+    }
+    const ends = document.createElement('div'); ends.className = 'scale-ends';
+    ends.innerHTML = '<span>Not at all</span><span>Very much</span>';
+    wrap.append(qEl, scale, ends); $('ratingsBox').append(wrap);
+  });
+  // build the mood grid
+  {
+    const head = '<thead><tr><th></th>' + [1, 2, 3, 4, 5].map(v =>
+      `<th scope="col">${v}${v === 1 ? '<span>very slightly or not at all</span>' : v === 5 ? '<span>extremely</span>' : ''}</th>`).join('') + '</tr></thead>';
+    const body = PANAS.map(a => `<tr id="panasRow-${a}"><th scope="row" id="panasQ-${a}">${a}</th>` + [1, 2, 3, 4, 5].map(v =>
+      `<td><label><input type="radio" name="${panasKey(a)}" value="${v}" aria-labelledby="panasQ-${a}" aria-label="${a}: ${v}"></label></td>`).join('') + '</tr>').join('');
+    $('panasTable').innerHTML = head + '<tbody>' + body + '</tbody>';
+  }
+  document.addEventListener('change', e => { // clear the red mark once an item is answered
+    const row = e.target.closest && e.target.closest('.rate.missing, tr.missing');
+    if (row) row.classList.remove('missing');
+  });
+  // returns true if every item is answered; otherwise marks the missing ones and scrolls to the first
+  function checkAll(items) {
+    const missing = items.filter(([name]) => !checked(name));
+    items.forEach(([name, el]) => el.classList.toggle('missing', missing.some(m => m[0] === name)));
+    if (missing.length) missing[0][1].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return !missing.length;
+  }
+
+  $('ratingsNext').onclick = () => {
+    const ok = checkAll(RATINGS.map(([id]) => ['rate_' + id, $('rate-' + id)]));
+    $('ratingsErr').hidden = ok;
+    if (!ok) return;
+    RATINGS.forEach(([id]) => { D[id] = +checked('rate_' + id); });
+    show('screen-panas');
+  };
+  $('panasNext').onclick = () => {
+    const ok = checkAll(PANAS.map(a => [panasKey(a), $('panasRow-' + a)]));
+    $('panasErr').hidden = ok;
+    if (!ok) return;
+    PANAS.forEach(a => { D[panasKey(a)] = +checked(panasKey(a)); });
+    D.panas_positive_affect = PANAS_POSITIVE.reduce((sum, a) => sum + D[panasKey(a)], 0); // 5–25
+    D.panas_negative_affect = PANAS_NEGATIVE.reduce((sum, a) => sum + D[panasKey(a)], 0); // 5–25
+    show('screen-comments');
+  };
+  $('commentsNext').onclick = () => {
+    D.comments = $('commentsInput').value.trim(); // optional: may be empty
+    finishStudy();
+  };
+
+  function finishStudy() {
+    D.last_stage = 'completed';
     D.finished_at = new Date().toISOString();
     D.total_time_ms = Math.round(performance.now() - T0);
     Object.assign(D, prefixed('total_', monitorSummary(TOT)));
@@ -868,7 +1067,7 @@
     queue(`${base()}_summary.csv`, csv([COLS, COLS.map(k => D[k])]));
     show('screen-end');
     finalSave();
-  };
+  }
 
   // --- saving + back to Prolific ------------------------------------------------------
   async function finalSave() {
@@ -895,14 +1094,19 @@
   // --- data files -----------------------------------------------------------------------
   const MONITOR_COLS = ['copy_attempts', 'cut_attempts', 'paste_attempts', 'drag_drop_attempts', 'right_click_attempts',
     'tab_switches', 'time_hidden_ms', 'focus_losses', 'time_unfocused_ms', 'fullscreen_exits', 'time_out_of_fullscreen_ms',
-    'allowed_copies', 'allowed_pastes', 'chars_pasted_from_chatbot_into_answer'];
-  const TASK_COLS = id => ['position', 'text', 'word_count', 'time_ms', 'timed_out', ...MONITOR_COLS,
+    'new_tab_shortcuts', 'allowed_copies', 'allowed_pastes', 'chars_pasted_from_chatbot_into_answer'];
+  const TASK_COLS = id => ['position', 'text', 'word_count', 'answer_chars', 'time_ms', 'timed_out', ...MONITOR_COLS,
     'keystrokes', 'deletions', 'first_key_ms', 'median_iki_ms', 'pauses_over_2s', 'longest_pause_ms',
-    'multi_char_inserts', 'chars_inserted_without_keys', 'chat_messages', 'first_chat_ms'].map(k => `${id}_${k}`);
+    'chars_typed', 'multi_char_inserts', 'chars_inserted_without_keys',
+    'chat_messages', 'first_chat_ms', 'chat_chars_typed', 'chat_chars_sent'].map(k => `${id}_${k}`);
   const COLS = ['condition', 'condition_source', 'assignment_id', 'prolific_id', 'prolific_id_source', 'study_id', 'session_id', 'consent', 'started_at', 'task_order',
     'fullscreen_supported', ...TASK_IDS.flatMap(TASK_COLS),
-    'used_ai_tools', 'used_other_help', 'used_help_besides_chatbot', ...MONITOR_COLS.map(k => 'total_' + k),
-    'finished_at', 'total_time_ms', 'fast_test_mode'];
+    'used_ai_tools', 'used_other_help', 'used_help_besides_chatbot',
+    'motivation', 'enjoyment', 'interest', 'difficulty', 'effort',
+    ...['upset', 'hostile', 'alert', 'ashamed', 'inspired', 'nervous', 'determined', 'attentive', 'afraid', 'active'].map(a => 'panas_' + a),
+    'panas_positive_affect', 'panas_negative_affect', 'comments',
+    ...MONITOR_COLS.map(k => 'total_' + k),
+    'last_stage', 'finished_at', 'total_time_ms'];
   const csvCell = v => { const s = String(v ?? ''); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
   const csv = rows => rows.map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
   const chatCSV = id => csv([['prolific_id', 'condition', 'task', 'turn', 'role', 'ms_since_task_start', 'text'],
@@ -938,8 +1142,6 @@
     return ok;
   }
 
-  // for testing: set ?fast=1 in the URL to shorten all timers (10 s min, 30 s max, 5 s chat delay)
-  if (URLP.get('fast') === '1') { Object.assign(CONFIG, { TASK_MIN_SECONDS: 10, TASK_MAX_SECONDS: 30, CHAT_DELAY_SECONDS: 5 }); D.fast_test_mode = 1; }
 
   // --- condition assignment ----------------------------------------------------------------
   const workerUrl = path => CONFIG.WORKER_URL.replace(/\/+$/, '') + path;
@@ -954,11 +1156,13 @@
     }
     return id;
   }
-  function notifyWorker(path) {
+  function notifyWorker(path, extra = {}) {
     if (!CONFIG.WORKER_URL || D.condition_source !== 'worker') return;
     fetch(workerUrl(path), { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ pid: D.assignment_id }) }).catch(e => console.warn('worker update failed:', e.message));
+      body: JSON.stringify({ pid: D.assignment_id, ...extra }) }).catch(e => console.warn('worker update failed:', e.message));
   }
+  // tells the worker how far the participant got, so dropouts can be counted per condition and stage
+  function reportStage(stage) { D.last_stage = stage; notifyWorker('/progress', { stage }); }
   function applyCondition(condition, source) {
     CONDITION = condition;
     D.condition = condition; D.condition_source = source;
