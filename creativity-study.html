@@ -408,7 +408,7 @@
     // DataPipe experiment ID (pipe.jspsych.org). Leave '' to run without saving (test mode).
     DATAPIPE_EXPERIMENT_ID: '2lyPDEA26bvc',
     // Completion URL from your Prolific study (ends in ?cc=YOURCODE).
-    PROLIFIC_COMPLETION_URL: 'https://app.prolific.com/submissions/complete?cc=C1B9YC9V',
+    PROLIFIC_COMPLETION_URL: '',
     // Optional: a Prolific URL for people who do not consent or arrive when the study is full.
     PROLIFIC_NO_CONSENT_URL: '',
     // URL of your Cloudflare worker (see creativity-study-worker.js), e.g. https://creativity.yourname.workers.dev
@@ -753,8 +753,9 @@
     blurGraceUntil = performance.now() + 1500; // entering full screen can briefly move focus on some systems
     const r = root.requestFullscreen ? root.requestFullscreen({ navigationUI: 'hide' }) : root.webkitRequestFullscreen();
     return Promise.resolve(r).then(() => {
-      // Chrome/Edge: in full screen, capture keys such as Esc and Ctrl+T/N/W so they reach the page instead of the browser
-      try { if (navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock().catch(() => {}); } catch (e) {}
+      // Chrome/Edge: in full screen, capture only Esc and the T/N/W keys (new tab, new window, close tab), so they reach
+      // the page instead of the browser. Other shortcuts (copy, paste, undo…) keep working normally, also on a Mac.
+      try { if (navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock(['Escape', 'KeyT', 'KeyN', 'KeyW']).catch(() => {}); } catch (e) {}
     });
   }
   const fsActive = () => FS_SUPPORTED && !fsFailed;
@@ -825,8 +826,10 @@
     }
     internalEditKind = '';
   }
+  let copySeen = true, pasteSeen = true;
   function onCopyCut(e, kind) {
     if (!monitoring) return;
+    copySeen = true;
     const { src, text } = internalAllowed() ? copySelection() : { src: '' };
     if (!src) return block(e, kind, kind + '_blocked', selLen() + ' chars selected',
       CONDITION === 'llm' ? 'You can only copy text from the chatbot, the task or your answer.' : kind === 'cut' ? 'Cutting text is disabled in this study.' : 'Copying is disabled in this study.');
@@ -840,6 +843,7 @@
   document.addEventListener('cut', e => onCopyCut(e, 'cut'), true);
   document.addEventListener('paste', e => {
     if (!monitoring) return;
+    pasteSeen = true;
     const text = (e.clipboardData && e.clipboardData.getData('text')) || '';
     const a = document.activeElement, target = a === answer ? 'answer' : a === $('chatInput') ? 'chat_input' : '';
     // the clipboard still holds our note (or nothing), so nothing new was copied outside the study since
@@ -854,6 +858,38 @@
     block(e, 'paste', 'paste_blocked', (text === CLIP_NOTE ? 0 : text.length) + ' chars on clipboard',
       CONDITION === 'llm' ? 'You can only paste text copied from the chatbot, the task or your answer.' : 'Pasting is disabled in this study.');
   }, true);
+  // Backup for browsers that swallow the copy/paste shortcut (e.g. some full-screen setups on a Mac):
+  // if no copy/paste happens right after Ctrl/Cmd+C, X or V, the page copies or pastes itself.
+  // It only ever pastes text that was copied inside the study, so outside text still cannot get in.
+  function clipboardBackup(e) {
+    if (!monitoring || !internalAllowed() || !(e.ctrlKey || e.metaKey) || e.altKey) return;
+    const k = (e.key || '').toLowerCase();
+    if (k === 'c' || k === 'x') {
+      copySeen = false;
+      setTimeout(() => {
+        if (copySeen) return;
+        const { src, text } = copySelection();
+        if (!src || !text) return;
+        internalClip = { text, src };
+        if (k === 'x' && (src === 'answer' || src === 'chat_input')) editField(document.activeElement, '', 'internal_cut');
+        count('inCopy'); logEvent((k === 'x' ? 'cut' : 'copy') + '_allowed', `${text.length} chars from ${src} (backup)`);
+      }, 80);
+    } else if (k === 'v') {
+      pasteSeen = false;
+      const target = document.activeElement;
+      setTimeout(() => {
+        if (pasteSeen || !internalClip || !internalClip.text) return;
+        const where = target === answer ? 'answer' : target === $('chatInput') ? 'chat_input' : '';
+        if (!where || target.disabled) return;
+        editField(target, internalClip.text, 'internal_paste');
+        count('inPaste');
+        if (where === 'answer' && internalClip.src === 'chatbot') count('chatToAnswer', internalClip.text.length);
+        logEvent('paste_allowed', `${internalClip.text.length} chars from ${internalClip.src} into ${where} (backup)`);
+      }, 80);
+    }
+  }
+  document.addEventListener('keydown', clipboardBackup, true);
+
   document.addEventListener('beforeinput', e => {
     const type = e.inputType || '';
     if (!monitoring || !/^insertFrom(Paste|Drop|Yank)/.test(type)) return;
