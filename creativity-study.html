@@ -744,7 +744,7 @@
 
   // --- full screen, leaving the page, copy/paste/drag/right-click ------------------------
   // Note: a web page cannot stop people from switching apps or tabs. It can only make it
-  // harder (full screen + keyboard lock), notice it, record it and hide the task until they return.
+  // harder (full screen), notice it, record it and hide the task until they return.
   const root = document.documentElement;
   const fsElement = () => document.fullscreenElement || document.webkitFullscreenElement || null;
   const FS_SUPPORTED = !!(root.requestFullscreen || root.webkitRequestFullscreen) && document.fullscreenEnabled !== false;
@@ -752,11 +752,9 @@
   function fsRequest() {
     blurGraceUntil = performance.now() + 1500; // entering full screen can briefly move focus on some systems
     const r = root.requestFullscreen ? root.requestFullscreen({ navigationUI: 'hide' }) : root.webkitRequestFullscreen();
-    return Promise.resolve(r).then(() => {
-      // Chrome/Edge: in full screen, capture only Esc and the T/N/W keys (new tab, new window, close tab), so they reach
-      // the page instead of the browser. Other shortcuts (copy, paste, undo…) keep working normally, also on a Mac.
-      try { if (navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock(['Escape', 'KeyT', 'KeyN', 'KeyW']).catch(() => {}); } catch (e) {}
-    });
+    // No keyboard lock: on a Mac, Chrome turns off Cmd+C / Cmd+V while any key is locked. Leaving full screen
+    // (e.g. with Esc) is still detected, recorded and answered with the warning.
+    return Promise.resolve(r);
   }
   const fsActive = () => FS_SUPPORTED && !fsFailed;
 
@@ -826,7 +824,15 @@
     }
     internalEditKind = '';
   }
-  let copySeen = true, pasteSeen = true;
+  let copySeen = true, pasteSeen = true, lastSel = null;
+  const rememberSelection = () => {
+    if (!internalAllowed()) return;
+    const cur = copySelection();
+    if (cur.src && cur.text) lastSel = { ...cur, at: performance.now() };
+  };
+  document.addEventListener('selectionchange', rememberSelection);
+  document.addEventListener('mouseup', () => setTimeout(rememberSelection, 0), true);
+  document.addEventListener('keyup', rememberSelection, true);
   function onCopyCut(e, kind) {
     if (!monitoring) return;
     copySeen = true;
@@ -868,8 +874,9 @@
       copySeen = false;
       setTimeout(() => {
         if (copySeen) return;
-        const { src, text } = copySelection();
-        if (!src || !text) return;
+        let { src, text } = copySelection();
+        if ((!src || !text) && lastSel && performance.now() - lastSel.at < 60000) ({ src, text } = lastSel); // selection was lost
+        if (!src || !text) { logEvent('copy_backup_nothing_selected', ''); return; }
         internalClip = { text, src };
         if (k === 'x' && (src === 'answer' || src === 'chat_input')) editField(document.activeElement, '', 'internal_cut');
         count('inCopy'); logEvent((k === 'x' ? 'cut' : 'copy') + '_allowed', `${text.length} chars from ${src} (backup)`);
