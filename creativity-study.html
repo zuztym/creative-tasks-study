@@ -47,6 +47,9 @@
   .note { color: var(--muted); font-size: .95rem; }
   .ph { background: #fff3b0; padding: 0 3px; border-radius: 2px; } /* placeholder: replace before launch */
 
+  /* ---------- bonus notice ---------- */
+  .bonus { background: #e6f0f4; border-left: 4px solid var(--teal); border-radius: 4px; padding: 14px 18px; margin: 1.4rem 0 .6rem; }
+
   /* ---------- consent ---------- */
   .consent-box { border-top: 1px solid var(--line); margin-top: 2rem; padding-top: 1.4rem; }
 
@@ -168,6 +171,8 @@
     <p>For each of the three tasks, you will come up with a creative idea and describe it in writing.<span data-cond="llm"> During the tasks, you will work with an AI chatbot provided in the study.</span> At the end, you will answer a few short questions about how you completed the tasks and how you feel. The whole study takes 15–20 minutes.</p>
     <p>Taking part is completely voluntary. You can stop at any time, without giving a reason, by closing this page and returning your submission on Prolific.</p>
 
+    <p class="bonus"><b>The 10% of participants whose ideas are rated highest for originality and usefulness will receive an additional €5.</b> Each idea will be scored, and the scores from all three tasks will be added up. Bonuses will be paid through Prolific after the study has ended.</p>
+
     <h2>Full-screen mode</h2>
     <p>The study runs in full-screen mode. Please stay on the study page until you have finished. <span data-cond="brain">Please do not use any outside help during the study, such as AI tools, internet searches or help from other people.</span><span data-cond="llm">Please do not use any outside help during the study, such as other AI tools, internet searches or help from other people. Use only the chatbot provided in the study.</span></p>
 
@@ -233,6 +238,7 @@
 <section class="screen" id="screen-intro" hidden>
   <div class="slide text">
     <h1>In a moment, you will proceed to three creative tasks.</h1>
+    <p class="bonus"><b>Bonus: €5 for the most creative ideas.</b> Each of your ideas will be scored for its originality and usefulness, and the scores from all three tasks will be added up. The 10% of participants with the highest total scores will receive an additional €5.</p>
 
     <div data-cond="brain">
       <p class="gap">Your goal is to come up with an idea that is as creative as possible, meaning that it is both original and suitable for the task. For each task, write your final answer in the grey text box. Your answer for each task must be at least 20 words long. There is no time limit.</p>
@@ -573,7 +579,8 @@
 
   $('taskFinish').onclick = () => {
     if ($('taskFinish').disabled) return;
-    $('confirmText').textContent = `Your answer has ${words(answer.value)} words. You will not be able to change it after submitting.`;
+    const n = words(answer.value);
+    $('confirmText').textContent = `Your answer has ${n} word${n === 1 ? '' : 's'}. You will not be able to change it after submitting.`;
     $('confirmModal').hidden = false; $('confirmYes').focus();
   };
   $('confirmNo').onclick = () => { $('confirmModal').hidden = true; answer.focus(); };
@@ -1144,7 +1151,12 @@
 
 
   // --- condition assignment ----------------------------------------------------------------
-  const workerUrl = path => CONFIG.WORKER_URL.replace(/\/+$/, '') + path;
+  // the worker's address; "https://" is added if it was left out
+  const workerUrl = path => {
+    let base = CONFIG.WORKER_URL.trim().replace(/\/+$/, '');
+    if (!/^https?:\/\//i.test(base)) base = 'https://' + base;
+    return base + path;
+  };
   // participants are matched by Prolific ID; without one (e.g. when testing) a random id kept in this browser is used
   function assignmentId() {
     if (D.prolific_id) return D.prolific_id;
