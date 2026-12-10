@@ -211,19 +211,6 @@
   </div>
 </section>
 
-<!-- Prolific ID (shown only if Prolific did not pass it in the URL) -------- -->
-<section class="screen" id="screen-pid" hidden>
-  <div class="slide">
-    <div style="margin-top:6vh">
-      <label for="pidInput" class="q-strong" style="display:block">Your Prolific ID</label>
-      <p class="q-strong" style="margin:.4rem 0 1rem">Please note that your Prolific ID is required in order to receive your payment.</p>
-      <input class="text-input" id="pidInput" type="text" autocomplete="off" spellcheck="false">
-      <p class="err" id="pidErr" hidden>Please enter your Prolific ID to continue.</p>
-    </div>
-    <div class="actions"><button class="btn" id="pidNext">Continue</button></div>
-  </div>
-</section>
-
 <!-- Full-screen mode --------------------------------------------------------- -->
 <section class="screen" id="screen-fullscreen" hidden>
   <div class="slide text">
@@ -469,7 +456,7 @@
     started_at: new Date().toISOString(),
     task_order: ORDER.join(';')
   };
-  D.prolific_id_source = D.prolific_id ? 'url' : 'typed';
+  D.prolific_id_source = D.prolific_id ? 'url' : 'missing'; // the ID comes from the Prolific link (PROLIFIC_PID)
   const T0 = performance.now();
   let inProgress = false;
   window.addEventListener('beforeunload', e => { if (inProgress) { e.preventDefault(); e.returnValue = ''; } });
@@ -499,19 +486,8 @@
     }
     inProgress = true;
     reportStage('consented');
-    if (D.prolific_id) show('screen-fullscreen');
-    else { show('screen-pid'); $('pidInput').focus(); }
-  };
-
-  // --- Prolific ID (fallback) --------------------------------------------------
-  $('pidNext').onclick = () => {
-    const v = $('pidInput').value.trim();
-    $('pidErr').hidden = !!v;
-    if (!v) { $('pidInput').focus(); return; }
-    D.prolific_id = v;
     show('screen-fullscreen');
   };
-  $('pidInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('pidNext').click(); });
 
   // --- creative tasks -------------------------------------------------------------
   const answer = $('answer');
