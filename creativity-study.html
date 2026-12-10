@@ -618,12 +618,7 @@
     D[p + 'chat_chars_sent'] = CONDITION === 'llm'                      // total length of the messages sent to the chatbot
       ? chats[taskId].filter(m => m.role === 'user').reduce((n, m) => n + m.content.length, 0) : '';
     reportStage(`task${taskIdx + 1}_done`);
-    // save straight away, in case the participant leaves later
-    queue(`${base()}_task${taskIdx + 1}.csv`, csv([COLS, COLS.map(k => D[k])]));
-    if (CONDITION === 'llm') { setChatLocked(true, true); queue(`${base()}_chat_${taskId}.csv`, chatCSV(taskId)); }
-    queue(`${base()}_keys_${taskId}.csv`, keysCSV(taskId));
-    queueEvents('task' + (taskIdx + 1));
-    flush();
+    if (CONDITION === 'llm') setChatLocked(true, true);
     if (timedOut) { $('timeUpModal').hidden = false; $('timeUpNext').focus(); }
     else nextAfterTask();
   }
@@ -779,7 +774,7 @@
   }
   const prefixed = (p, o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [p + k, v]));
 
-  const events = []; let eventsSaved = 0;
+  const events = [];
   function logEvent(type, detail = '') {
     if (!monitoring) return;
     const now = performance.now();
@@ -938,8 +933,6 @@
     studyT0 = performance.now(); monitoring = true;
     logEvent('monitoring_started', fsActive() ? 'full screen' : 'full screen not available');
     reportStage('instructions');
-    // first data file: saved before the tasks, so people who drop out early still appear in the data
-    queue(`${base()}_start.csv`, csv([COLS, COLS.map(k => D[k])])); flush();
     show('screen-intro');
   };
   function stopMonitoring() {
@@ -975,18 +968,33 @@
       }
     });
   });
+  // Typing summary for the answer box. A "pause" is a gap of more than 2 s between two key presses;
+  // a "burst" is a run of key presses without such a pause. Retyping from another screen or a phone
+  // tends to show up as long, fast bursts with few deletions, often after a long pause or after leaving the page.
+  const PAUSE_MS = 2000;
   function keyStats(id) {
     const rows = keylog[id].filter(r => r.field === 'answer' && r.event === 'keydown');
     const downs = rows.filter(r => !r.repeat).map(r => r.t);
-    const ikis = downs.slice(1).map((t, i) => t - downs[i]);
+    const ikis = downs.slice(1).map((t, i) => t - downs[i]);            // gaps between key presses
     const sorted = [...ikis].sort((a, b) => a - b);
+    const pauses = ikis.filter(x => x > PAUSE_MS);
+    const activeMs = ikis.filter(x => x <= PAUSE_MS).reduce((a, b) => a + b, 0);
+    let burst = downs.length ? 1 : 0, longestBurst = burst;
+    ikis.forEach(x => { burst = x > PAUSE_MS ? 1 : burst + 1; longestBurst = Math.max(longestBurst, burst); });
     return {
       keystrokes: downs.length,
       deletions: rows.filter(r => r.key === 'Backspace' || r.key === 'Delete').length,
       first_key_ms: downs.length ? downs[0] : '',
+      last_key_ms: downs.length ? downs[downs.length - 1] : '',
+      active_typing_ms: Math.round(activeMs),                          // time spent typing, pauses left out
+      typing_speed_cpm: activeMs > 0 ? Math.round(E.typedAnswer / (activeMs / 60000)) : '', // characters per minute while typing
       median_iki_ms: sorted.length ? sorted[Math.floor(sorted.length / 2)] : '',
-      pauses_over_2s: ikis.filter(x => x > 2000).length,
-      longest_pause_ms: ikis.length ? ikis.reduce((a, b) => Math.max(a, b), 0) : ''
+      pauses_over_2s: pauses.length,
+      pauses_over_10s: ikis.filter(x => x > 10000).length,
+      pauses_over_30s: ikis.filter(x => x > 30000).length,
+      total_pause_ms: Math.round(pauses.reduce((a, b) => a + b, 0)),
+      longest_pause_ms: ikis.length ? ikis.reduce((a, b) => Math.max(a, b), 0) : '',
+      longest_burst_keys: longestBurst                                  // most key presses in a row without a pause
     };
   }
 
@@ -1096,8 +1104,10 @@
     Object.assign(D, prefixed('total_', monitorSummary(TOT)));
     stopMonitoring();
     notifyWorker('/complete');
-    queueEvents('end');
+    // all data are saved here, in 2 files (Brain) or 3 files (LLM) per participant
     queue(`${base()}_summary.csv`, csv([COLS, COLS.map(k => D[k])]));
+    if (CONDITION === 'llm') queue(`${base()}_chat.csv`, chatCSV());
+    queue(`${base()}_events.csv`, eventsCSV());
     show('screen-end');
     finalSave();
   }
@@ -1129,7 +1139,8 @@
     'tab_switches', 'time_hidden_ms', 'focus_losses', 'time_unfocused_ms', 'fullscreen_exits', 'time_out_of_fullscreen_ms',
     'new_tab_shortcuts', 'allowed_copies', 'allowed_pastes', 'chars_pasted_from_chatbot_into_answer'];
   const TASK_COLS = id => ['position', 'text', 'word_count', 'answer_chars', 'time_ms', 'timed_out', ...MONITOR_COLS,
-    'keystrokes', 'deletions', 'first_key_ms', 'median_iki_ms', 'pauses_over_2s', 'longest_pause_ms',
+    'keystrokes', 'deletions', 'first_key_ms', 'last_key_ms', 'active_typing_ms', 'typing_speed_cpm', 'median_iki_ms',
+    'pauses_over_2s', 'pauses_over_10s', 'pauses_over_30s', 'total_pause_ms', 'longest_pause_ms', 'longest_burst_keys',
     'chars_typed', 'multi_char_inserts', 'chars_inserted_without_keys',
     'chat_messages', 'first_chat_ms', 'chat_chars_typed', 'chat_chars_sent'].map(k => `${id}_${k}`);
   const COLS = ['condition', 'condition_source', 'assignment_id', 'prolific_id', 'prolific_id_source', 'study_id', 'session_id', 'consent', 'started_at', 'task_order',
@@ -1142,16 +1153,13 @@
     'last_stage', 'finished_at', 'total_time_ms'];
   const csvCell = v => { const s = String(v ?? ''); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
   const csv = rows => rows.map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
-  const chatCSV = id => csv([['prolific_id', 'condition', 'task', 'turn', 'role', 'ms_since_task_start', 'text'],
-    ...chats[id].map((m, i) => [D.prolific_id, CONDITION, id, i + 1, m.role, m.t, m.content])]);
-  const keysCSV = id => csv([['prolific_id', 'condition', 'task', 'seq', 'field', 'ms_since_task_start', 'event', 'key', 'repeat',
-    'input_type', 'chars_inserted', 'no_key_before', 'text_length', 'caret'],
-    ...keylog[id].map((r, i) => [D.prolific_id, CONDITION, id, i + 1, r.field, r.t, r.event, r.key, r.repeat, r.input_type, r.inserted, r.no_key, r.text_len, r.caret])]);
-  function queueEvents(label) {
-    const from = eventsSaved; eventsSaved = events.length;
-    queue(`${base()}_events_${label}.csv`, csv([['prolific_id', 'condition', 'seq', 'ms_since_start', 'clock_time', 'screen', 'task', 'ms_since_task_start', 'event', 'detail'],
-      ...events.slice(from).map((r, i) => [D.prolific_id, CONDITION, from + i + 1, r.t, r.clock, r.screen, r.task, r.task_ms, r.type, r.detail])]));
-  }
+  // chat file: every message of all three tasks, one row each
+  const chatCSV = () => csv([['prolific_id', 'condition', 'task', 'turn', 'role', 'ms_since_task_start', 'text'],
+    ...ORDER.flatMap(id => chats[id].map((m, i) => [D.prolific_id, CONDITION, id, i + 1, m.role, m.t, m.content]))]);
+  // events file: leaving the page or full screen, returning, copy/paste/drag/right-click attempts, blocked shortcuts
+  const eventsCSV = () => csv([['prolific_id', 'condition', 'seq', 'ms_since_start', 'clock_time', 'screen', 'task', 'ms_since_task_start', 'event', 'detail'],
+    ...events.filter(r => r.type !== 'shortcut' || /^Ctrl|^Meta/.test(r.detail))   // leave out Alt/Shift-only key combinations
+      .map((r, i) => [D.prolific_id, CONDITION, i + 1, r.t, r.clock, r.screen, r.task, r.task_ms, r.type, r.detail])]);
   const base = () => `creativity_${CONDITION}_${(D.prolific_id || 'noid').replace(/[^\w-]+/g, '_')}_${D.started_at.replace(/[:.]/g, '-')}`;
 
   // DataPipe upload queue: each file is sent once; failed files stay queued for a retry
