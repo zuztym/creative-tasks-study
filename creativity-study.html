@@ -171,7 +171,7 @@
     <p>For each of the three tasks, you will come up with a creative idea and describe it in writing.<span data-cond="llm"> During the tasks, you will work with an AI chatbot provided in the study.</span> At the end, you will answer a few short questions about how you completed the tasks and how you feel. The whole study takes 15–20 minutes.</p>
     <p>Taking part is completely voluntary. You can stop at any time, without giving a reason, by closing this page and returning your submission on Prolific.</p>
 
-    <p class="bonus"><b>The 10% of participants whose ideas are rated highest for originality and usefulness will receive an additional €5.</b> Each idea will be scored, and the scores from all three tasks will be added up. Bonuses will be paid through Prolific after the study has ended.</p>
+    <p class="bonus"><b>The 10% of participants whose ideas are rated highest for originality and usefulness will receive an additional £5.</b> Each idea will be scored, and the scores from all three tasks will be added up. Bonuses will be paid through Prolific after the study has ended.</p>
 
     <h2>Full-screen mode</h2>
     <p>The study runs in full-screen mode. Please stay on the study page until you have finished. <span data-cond="brain">Please do not use any outside help during the study, such as AI tools, internet searches or help from other people.</span><span data-cond="llm">Please do not use any outside help during the study, such as other AI tools, internet searches or help from other people. Use only the chatbot provided in the study.</span></p>
@@ -238,7 +238,7 @@
 <section class="screen" id="screen-intro" hidden>
   <div class="slide text">
     <h1>In a moment, you will proceed to three creative tasks.</h1>
-    <p class="bonus"><b>Bonus: €5 for the most creative ideas.</b> Each of your ideas will be scored for its originality and usefulness, and the scores from all three tasks will be added up. The 10% of participants with the highest total scores will receive an additional €5.</p>
+    <p class="bonus"><b>Bonus: £5 for the most creative ideas.</b> Each of your ideas will be scored for its originality and usefulness, and the scores from all three tasks will be added up. The 10% of participants with the highest total scores will receive an additional £5.</p>
 
     <div data-cond="brain">
       <p class="gap">Your goal is to come up with an idea that is as creative as possible, meaning that it is both original and suitable for the task. For each task, write your final answer in the grey text box. Your answer for each task must be at least 20 words long. There is no time limit.</p>
@@ -351,6 +351,16 @@
     <table class="grid" id="panasTable"></table>
     <p class="err" id="panasErr" hidden>Please answer all items to continue.</p>
     <div class="actions"><button class="btn" id="panasNext">Continue</button></div>
+  </div>
+</section>
+
+<!-- Belonging (1–5, strongly disagree – strongly agree) ------------------------------ -->
+<section class="screen" id="screen-belonging" hidden>
+  <div class="slide">
+    <p class="q-strong" style="margin-bottom:1.8rem">Please indicate how much you agree with the following statements.</p>
+    <div id="belongingBox"></div>
+    <p class="err" id="belongingErr" hidden>Please answer both statements to continue.</p>
+    <div class="actions"><button class="btn" id="belongingNext">Continue</button></div>
   </div>
 </section>
 
@@ -1006,22 +1016,31 @@
   const PANAS_NEGATIVE = ['Upset', 'Hostile', 'Ashamed', 'Nervous', 'Afraid'];
   const panasKey = a => 'panas_' + a.toLowerCase();
 
-  // build the 1–7 questions
-  RATINGS.forEach(([id, q]) => {
-    const wrap = document.createElement('div'); wrap.className = 'rate'; wrap.id = 'rate-' + id;
-    const qEl = document.createElement('p'); qEl.className = 'q'; qEl.id = 'rateQ-' + id; qEl.textContent = q;
-    const scale = document.createElement('div'); scale.className = 'scale'; scale.style.setProperty('--n', 7);
-    scale.setAttribute('role', 'radiogroup'); scale.setAttribute('aria-labelledby', qEl.id);
-    for (let v = 1; v <= 7; v++) {
-      const l = document.createElement('label'), r = document.createElement('input');
-      r.type = 'radio'; r.name = 'rate_' + id; r.value = v;
-      r.setAttribute('aria-label', v + (v === 1 ? ' (not at all)' : v === 7 ? ' (very much)' : ''));
-      l.append(String(v), r); scale.append(l);
-    }
-    const ends = document.createElement('div'); ends.className = 'scale-ends';
-    ends.innerHTML = '<span>Not at all</span><span>Very much</span>';
-    wrap.append(qEl, scale, ends); $('ratingsBox').append(wrap);
-  });
+  const BELONGING = [ // 1 = strongly disagree, 5 = strongly agree
+    ['belonging', 'At the present moment, I feel a sense of belonging.'],
+    ['not_accepted', 'At the present moment, I don’t really feel accepted.'] // negatively worded
+  ];
+  // builds rating questions: a row of numbered buttons with a label at each end
+  function buildScale(box, items, n, low, high) {
+    items.forEach(([id, q]) => {
+      const wrap = document.createElement('div'); wrap.className = 'rate'; wrap.id = 'rate-' + id;
+      const qEl = document.createElement('p'); qEl.className = 'q'; qEl.id = 'rateQ-' + id; qEl.textContent = q;
+      const scale = document.createElement('div'); scale.className = 'scale'; scale.style.setProperty('--n', n);
+      scale.setAttribute('role', 'radiogroup'); scale.setAttribute('aria-labelledby', qEl.id);
+      for (let v = 1; v <= n; v++) {
+        const l = document.createElement('label'), r = document.createElement('input');
+        r.type = 'radio'; r.name = 'rate_' + id; r.value = v;
+        r.setAttribute('aria-label', v + (v === 1 ? ` (${low.toLowerCase()})` : v === n ? ` (${high.toLowerCase()})` : ''));
+        l.append(String(v), r); scale.append(l);
+      }
+      const ends = document.createElement('div'); ends.className = 'scale-ends';
+      const a = document.createElement('span'), b = document.createElement('span');
+      a.textContent = low; b.textContent = high; ends.append(a, b);
+      wrap.append(qEl, scale, ends); box.append(wrap);
+    });
+  }
+  buildScale($('ratingsBox'), RATINGS, 7, 'Not at all', 'Very much');
+  buildScale($('belongingBox'), BELONGING, 5, 'Strongly disagree', 'Strongly agree');
   // build the mood grid
   {
     const head = '<thead><tr><th></th>' + [1, 2, 3, 4, 5].map(v =>
@@ -1056,6 +1075,13 @@
     PANAS.forEach(a => { D[panasKey(a)] = +checked(panasKey(a)); });
     D.panas_positive_affect = PANAS_POSITIVE.reduce((sum, a) => sum + D[panasKey(a)], 0); // 5–25
     D.panas_negative_affect = PANAS_NEGATIVE.reduce((sum, a) => sum + D[panasKey(a)], 0); // 5–25
+    show('screen-belonging');
+  };
+  $('belongingNext').onclick = () => {
+    const ok = checkAll(BELONGING.map(([id]) => ['rate_' + id, $('rate-' + id)]));
+    $('belongingErr').hidden = ok;
+    if (!ok) return;
+    BELONGING.forEach(([id]) => { D[id] = +checked('rate_' + id); });
     show('screen-comments');
   };
   $('commentsNext').onclick = () => {
@@ -1111,7 +1137,7 @@
     'used_ai_tools', 'used_other_help', 'used_help_besides_chatbot',
     'motivation', 'enjoyment', 'interest', 'difficulty', 'effort',
     ...['upset', 'hostile', 'alert', 'ashamed', 'inspired', 'nervous', 'determined', 'attentive', 'afraid', 'active'].map(a => 'panas_' + a),
-    'panas_positive_affect', 'panas_negative_affect', 'comments',
+    'panas_positive_affect', 'panas_negative_affect', 'belonging', 'not_accepted', 'comments',
     ...MONITOR_COLS.map(k => 'total_' + k),
     'last_stage', 'finished_at', 'total_time_ms'];
   const csvCell = v => { const s = String(v ?? ''); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
